@@ -1,17 +1,21 @@
 #!/bin/bash
-# Benchmark job: Alexandra's template (slurm/benchmark_template.sh) with the
-# simulation integrated. One job = one configuration, repeated REPS times.
-# Each run appends one row to the timing CSV (columns: docs/timing_schema.md).
+
+# Benchmark job: one job = one configuration, repeated REPS times.
+# Each run appends one row to the timing CSV.
 #
-# Usage, from the repository root (logs/ must exist: mkdir -p logs):
-#   sbatch --cpus-per-task=<2 x workers> slurm/benchmark.sh <implementation> <workers> <scenarios> <reps> [csv]
+# Usage:
+#   sbatch --cpus-per-task=<2 x workers> slurm/benchmark.sh \
+#       <implementation> <workers> <scenarios> <reps> [csv] [kernel]
 #
-#   sbatch --cpus-per-task=2  slurm/benchmark.sh sequential      1  100000 5
-#   sbatch --cpus-per-task=16 slurm/benchmark.sh multiprocessing 8  100000 5
+# Kernel: python (default) or numpy.
 #
-# On this cluster one physical core = 2 Slurm CPUs, so ask for 2 CPUs per worker
-# (see docs/README_parallel.md). 32 workers = 64 CPUs, the per-user maximum.
-# For the full strong-scaling sweep use slurm/submit_strong_scaling.sh.
+# Examples:
+#   sbatch --cpus-per-task=2 slurm/benchmark.sh sequential 1 100000 5
+#   sbatch --cpus-per-task=16 slurm/benchmark.sh multiprocessing 8 100000 5
+#   sbatch --cpus-per-task=16 slurm/benchmark.sh multiprocessing 8 100000 5 results/timings/numpy.csv numpy
+#
+# One physical core = 2 Slurm CPUs. 32 workers = 64 CPUs.
+
 #SBATCH --job-name=railway_benchmark
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
@@ -23,15 +27,28 @@
 #SBATCH --error=logs/benchmark_%j.err
 
 set -euo pipefail
+
 cd "$SLURM_SUBMIT_DIR"
 
-IMPLEMENTATION=${1:?usage: benchmark.sh <sequential|multiprocessing> <workers> <scenarios> <reps> [csv]}
+IMPLEMENTATION=${1:?usage: benchmark.sh <sequential|multiprocessing> <workers> <scenarios> <reps> [csv] [kernel]}
 WORKERS=${2:?missing workers}
 SCENARIOS=${3:?missing scenarios}
 REPS=${4:?missing repetitions}
 CSV=${5:-results/timings/strong_scaling.csv}
+KERNEL=${6:-python}
+
+if [[ "$KERNEL" != "python" && "$KERNEL" != "numpy" ]]; then
+    echo "ERROR: kernel must be 'python' or 'numpy'" >&2
+    exit 2
+fi
+
+if [[ "$IMPLEMENTATION" == "sequential" && "$KERNEL" != "python" ]]; then
+    echo "ERROR: the sequential implementation only supports the Python kernel" >&2
+    exit 2
+fi
 
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
+
 module load SciPy-bundle/2023.11-gfbf-2023b
 
 export OMP_NUM_THREADS=1
@@ -45,7 +62,7 @@ echo "Allocated CPUs: $SLURM_CPUS_PER_TASK"
 echo "Date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "Node load: $(cut -d ' ' -f 1 /proc/loadavg)"
 echo "Git commit: $(git rev-parse HEAD)"
-echo "Run: $IMPLEMENTATION, $WORKERS workers, $SCENARIOS scenarios, $REPS repetitions -> $CSV"
+echo "Run: $IMPLEMENTATION, $WORKERS workers, $SCENARIOS scenarios, $REPS repetitions, kernel=$KERNEL -> $CSV"
 
 if [ "$SLURM_CPUS_PER_TASK" -lt $((2 * WORKERS)) ]; then
     echo "ERROR: $WORKERS workers need --cpus-per-task=$((2 * WORKERS))" >&2
@@ -58,6 +75,7 @@ for REP in $(seq 1 "$REPS"); do
         --workers "$WORKERS" \
         --scenarios "$SCENARIOS" \
         --repetition "$REP" \
+        --kernel "$KERNEL" \
         --csv "$CSV"
 done
 
