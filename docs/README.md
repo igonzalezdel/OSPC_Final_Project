@@ -41,6 +41,15 @@ The measurements were collected on the same HPC node (`haskell`).
 
 Speedup is calculated relative to the one-worker multiprocessing baseline. The figures illustrate how performance changes as additional workers are allocated to the same workload.
 
+### Weak-Scaling Results
+
+The weak-scaling experiment keeps about 3,125 scenarios per worker while increasing the workers from 1 to 32 (3,125 to 100,000 scenarios), with five repetitions per configuration on `haskell`.
+
+- [Weak-scaling results and interpretation](weak_scaling.md)
+- [Weak-scaling plot](plots/weak_scaling_elapsed_s.png) — elapsed time against workers with the constant ideal line, and weak-scaling efficiency.
+- [Raw weak-scaling measurements](timings/weak_scaling_haskell.csv)
+- [Weak-scaling plotting script](../scripts/plot_weak_scaling.py)
+
 ## 3. Validation and Reproducibility
 
 These resources document the checks performed to verify that the implementations execute correctly and produce comparable results.
