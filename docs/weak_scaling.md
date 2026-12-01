@@ -83,7 +83,7 @@ So beyond 4 workers the program keeps up with a growing workload well, and the r
 
 The strong-scaling experiment also showed an efficiency step at a low worker count (between 4 and 8 workers, [scaling_interpretation.md](scaling_interpretation.md)). The two experiments use different total workloads, so their run times are not compared directly.
 
-**The 8-worker outlier.** The first 8-worker repetition took 28.08 s; the other four took 23.49–24.25 s. It started within seconds of the 16-worker job on the same node (Section 5). It is kept in the data and only affects the spread, not the median.
+**The 8-worker outlier.** The first 8-worker repetition took 28.08 s; the other four took 23.49–24.25 s. It started within seconds of the 16-worker job on the same node (Section 5). It is retained in the data and primarily affects the spread, with only a small impact on the median.
 
 ## 5. Limitations and disclosures
 
@@ -92,7 +92,7 @@ The strong-scaling experiment also showed an efficiency step at a low worker cou
 - **Node load is not contention.** The one-minute node load counts every process on the node, including our own workers, so it does not show that other work shared our allocated cores.
 - **Allocated CPUs are not pinned cores.** Two Slurm CPUs per worker do not guarantee that each worker ran on its own physical core; CPU affinity was not recorded.
 - **The workload per worker is small** (about 19 s with 1 worker), so fixed costs such as pool start-up weigh more here than in the 100,000-scenario strong-scaling runs.
-- **64 workers not included.** The optional 64-worker / 64-logical-CPU (hyperthread) configuration was not run in this sweep. If it is added, it crosses the physical-core boundary and must be reported as such.
+- **64 workers not included.** The required 64-worker / 64-logical-CPU experiment is tracked separately in the final strong-scaling experiments.
 
 ## 6. Reproducing the plot and table
 
