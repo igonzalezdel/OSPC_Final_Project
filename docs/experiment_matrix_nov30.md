@@ -558,7 +558,7 @@ Any change to workload size, worker counts, repetitions, node, or software confi
 
 Coordinate the final Python and MPI experiments to avoid duplicate benchmark execution. Individual task owners and reviewers are maintained in the project task board.
 
-The additional experiments requested by the professor must be completed before December 15. The November 30 presentation submission deadline remains unchanged unless the professor confirms otherwise.
+The additional experiments requested by the professor must be completed before December 15. The presentation slides are due on December 13 at 23:59.
 
 Use verified available results in the presentation and clearly distinguish preliminary findings from pending measurements. Include the railway network visualization and representative disruption to support the business explanation.
 
@@ -576,9 +576,6 @@ Use verified available results in the presentation and clearly distinguish preli
 - Timing boundaries and instrumentation overhead must be considered when comparing implementations.
 - The proposed explanation for the multiprocessing efficiency drop must be tested rather than presented as a confirmed cause.
 - This matrix does not authorize or submit HPC jobs. Team review and confirmation of cluster availability are required first.
-
-## 13. AI Use and Acknowledgement
-
 
 ## 13. AI USE AND REFERENCES
 
