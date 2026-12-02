@@ -25,6 +25,14 @@
 # documentation. I also checked the model values against the
 # serial-fraction analysis in docs/serial_fraction_estimate.md.
 #
+#
+# Update (2 Dec 2026): I used ChatGPT (OpenAI) to add a node
+# comparability check to check_comparable(), preventing strong-scaling
+# comparisons across different compute nodes. I tested the rejection
+# of mixed-node data and successful plotting of same-node data, and
+# checked that the existing repetition warning and Amdahl comparison
+# still work.
+#
 # References:
 # https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.errorbar.html
 # https://docs.python.org/3/library/statistics.html#statistics.median
@@ -141,7 +149,7 @@ def select_rows(rows, args):
 def check_comparable(rows):
     """All compared rows must share dataset, scenario count, seed and kernel."""
     problems = []
-    for name in ["dataset", "scenarios", "seed", "kernel"]:
+    for name in ["node", "dataset", "scenarios", "seed", "kernel"]:
         values = sorted({str(row[name]) for row in rows})
         if len(values) > 1:
             problems.append(f"  {name}: {values}")
