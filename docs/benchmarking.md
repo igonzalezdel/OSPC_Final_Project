@@ -27,12 +27,19 @@ How the columns are filled:
 
 ## How to run
 
-From the repository root on the cluster:
+From the repository root on the cluster. The full procedure is in the README, section 8, "How the strong-scaling sweep was submitted".
 
-    bash slurm/submit_strong_scaling.sh 100000 5 results/timings/strong_scaling_haskell.csv haskell
-    python scripts/validate_timings.py results/timings/strong_scaling_haskell.csv --min-reps 5
+1. Use a **new CSV file for every sweep**. `run_benchmark.py` appends rows, so reusing a file (for example the accepted `strong_scaling_haskell.csv`) mixes old and new runs.
+2. Pass the node as the 4th argument so all seven jobs request the same node:
 
-The 4th argument pins all jobs to one node. Always use it for scaling runs (see "One node per sweep" below).
+        CSV=results/timings/strong_scaling_$(date +%Y%m%d).csv
+        bash slurm/submit_strong_scaling.sh 100000 5 "$CSV" haskell
+
+3. The script only submits the jobs. Wait until `squeue -u "$USER"` shows no `railway_benchmark` job and `sacct` shows all seven `COMPLETED` with exit code `0:0`. Only then validate:
+
+        python scripts/validate_timings.py "$CSV" --min-reps 5
+
+4. Check the `node` column: every row should show the requested node.
 
 One configuration only:
 
@@ -90,4 +97,4 @@ Observations:
 
 The first full sweep (`docs/timings/strong_scaling.csv`, 15 Nov) was submitted without choosing a node. Slurm placed the sequential run on `julia`, 1-4 workers on `fortran` and 8-32 workers on `haskell`. The nodes run at different speeds: the sequential program took 654 s on `julia`, against 604 s on `haskell` in the profiling run and 582 s in the sweep above. A speedup that divides a time from one node by a time from another is not a valid strong-scaling result, so that file is kept only as evidence of the difference between nodes.
 
-`slurm/submit_strong_scaling.sh` now takes the node as a 4th argument and pins every job to it with `--nodelist`. The second sweep (`strong_scaling_haskell.csv`) was submitted before that change, but all 35 runs landed on `haskell` (see the `node` column), so it is a valid single-node result. The `git_commit` column records the code version each run used.
+`slurm/submit_strong_scaling.sh` now takes the node as a 4th argument and pins every job to it with `--nodelist`. The second sweep (`strong_scaling_haskell.csv`) was submitted before that change, but all 35 runs landed on `haskell` (see the `node` column), so it is a valid single-node result. The `git_commit` column records the code version each run used. Node pinning was verified on the cluster on 3 Dec 2026, including the 64-CPU job: see [validation/node_pinning_check.md](validation/node_pinning_check.md).
