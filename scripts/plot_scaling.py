@@ -26,7 +26,7 @@
 # serial-fraction analysis in docs/serial_fraction_estimate.md.
 #
 #
-# Update (2 Dec 2026): I used ChatGPT (OpenAI) to add a node
+# Update (2 Dec 2026): I used ChatGPT (OpenAI, https://chatgpt.com) to add a node
 # comparability check to check_comparable(), preventing strong-scaling
 # comparisons across different compute nodes. I tested the rejection
 # of mixed-node data and successful plotting of same-node data, and
@@ -147,7 +147,7 @@ def select_rows(rows, args):
 
 
 def check_comparable(rows):
-    """All compared rows must share dataset, scenario count, seed and kernel."""
+    """All compared rows must share the same node, dataset, scenario count, seed and kernel."""
     problems = []
     for name in ["node", "dataset", "scenarios", "seed", "kernel"]:
         values = sorted({str(row[name]) for row in rows})
