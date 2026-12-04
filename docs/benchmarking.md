@@ -50,7 +50,7 @@ Hyperthreading configuration (64 workers on 64 logical CPUs, i.e. two workers pe
 
     sbatch --nodelist=haskell --cpus-per-task=64 slurm/benchmark.sh multiprocessing 64 100000 5 "$CSV" python 1
 
-Smoke test and correctness check: [validation/hyperthreading_64_smoke.md](validation/hyperthreading_64_smoke.md).
+Smoke test and correctness check: [hyperthreading_64_smoke.md](hyperthreading_64_smoke.md).
 
 Cluster rules we found:
 
