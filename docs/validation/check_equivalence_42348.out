@@ -1,0 +1,21 @@
+node: haskell   job: 42348   cpus: 8   scenarios: 500   kernel: numpy   workers: 1 2 4 8 16 32
+commit: af5d46a
+500 scenarios, 60 stations: input 0.003 s, compute 3.085 s, output 0.002 s -> /tmp/tmpslmne9lm/sequential/
+sequential: 3.1 s
+500 scenarios, 1 workers (numpy): startup 0.48 s, compute 0.16 s, total 0.64 s -> /tmp/tmpslmne9lm/parallel_w1/
+PASS  workers=1  (500 scenarios, bit-identical)
+500 scenarios, 2 workers (numpy): startup 0.90 s, compute 0.09 s, total 1.00 s -> /tmp/tmpslmne9lm/parallel_w2/
+PASS  workers=2  (500 scenarios, bit-identical)
+500 scenarios, 4 workers (numpy): startup 1.84 s, compute 0.07 s, total 1.91 s -> /tmp/tmpslmne9lm/parallel_w4/
+PASS  workers=4  (500 scenarios, bit-identical)
+WARNING: 8 workers but only 4 physical cores (8 CPUs). Timings will not show real speedup.
+500 scenarios, 8 workers (numpy): startup 3.78 s, compute 0.08 s, total 3.87 s -> /tmp/tmpslmne9lm/parallel_w8/
+PASS  workers=8  (500 scenarios, bit-identical)
+WARNING: 16 workers but only 4 physical cores (8 CPUs). Timings will not show real speedup.
+500 scenarios, 16 workers (numpy): startup 6.79 s, compute 0.10 s, total 6.90 s -> /tmp/tmpslmne9lm/parallel_w16/
+PASS  workers=16  (500 scenarios, bit-identical)
+WARNING: 32 workers but only 4 physical cores (8 CPUs). Timings will not show real speedup.
+500 scenarios, 32 workers (numpy): startup 14.41 s, compute 0.27 s, total 14.69 s -> /tmp/tmpslmne9lm/parallel_w32/
+PASS  workers=32  (500 scenarios, bit-identical)
+RESULT: all worker counts match the sequential run
+exit code: 0
