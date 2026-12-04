@@ -123,10 +123,13 @@ def check_row(row, args):
                         f"load + compute + write ({parts:.3f})")
     if row["workers"] != args.workers or row["scenarios"] != args.scenarios:
         problems.append("workers or scenarios in the output do not match the request")
+    if args.workers > row["cpus"]:
+        problems.append(f"{args.workers} workers but only {row['cpus']} logical CPUs")
     cores = row["physical_cores"]
-    if cores != "" and args.workers > cores:
+    if cores != "" and args.workers > cores and not args.allow_hyperthreads:
         problems.append(f"{args.workers} workers but only {cores} physical cores: "
-                        f"ask Slurm for --cpus-per-task={2 * args.workers}")
+                        f"ask Slurm for --cpus-per-task={2 * args.workers}, or pass "
+                        f"--allow-hyperthreads for the hyperthreading experiment")
     return problems
 
 
@@ -163,6 +166,9 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data", default="data/madrid_cercanias")
     parser.add_argument("--kernel", choices=["python", "numpy"], default="python")
+    parser.add_argument("--allow-hyperthreads", action="store_true",
+                        help="allow more workers than physical cores (one worker per "
+                             "logical CPU, e.g. 64 workers on 64 CPUs = 32 cores)")
     parser.add_argument("--csv", type=Path, default=Path("results/timings/timings.csv"))
     args = parser.parse_args()
 

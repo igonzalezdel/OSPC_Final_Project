@@ -46,6 +46,12 @@ One configuration only:
     mkdir -p logs
     sbatch --cpus-per-task=16 slurm/benchmark.sh multiprocessing 8 100000 5
 
+Hyperthreading configuration (64 workers on 64 logical CPUs, i.e. two workers per physical core). This is opt-in through the 7th argument of `benchmark.sh` (`cpus_per_worker`, default 2); with `1`, `run_benchmark.py` gets `--allow-hyperthreads` and accepts more workers than physical cores, but never more workers than logical CPUs:
+
+    sbatch --nodelist=haskell --cpus-per-task=64 slurm/benchmark.sh multiprocessing 64 100000 5 "$CSV" python 1
+
+Smoke test and correctness check: [validation/hyperthreading_64_smoke.md](validation/hyperthreading_64_smoke.md).
+
 Cluster rules we found:
 
 - One physical core = 2 Slurm CPUs, so each worker needs 2 CPUs (`--cpus-per-task = 2 x workers`).

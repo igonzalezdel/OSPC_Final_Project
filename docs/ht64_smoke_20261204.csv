@@ -1,0 +1,2 @@
+timestamp_utc,implementation,git_commit,dataset,workers,stations,scenarios,seed,repetition,load_s,compute_s,write_s,elapsed_s,node,slurm_job_id,node_load_1m,pool_startup_s,cpus,physical_cores,kernel
+2026-12-04T16:46:34Z,multiprocessing,7db8c3d,"Madrid Cercanias, 60 busiest stations",64,60,2000,42,1,0.0172,0.5284,0.002,3.3561,haskell,42415,84.57,2.797,64,32,python
