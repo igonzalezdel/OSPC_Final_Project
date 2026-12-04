@@ -1,0 +1,11 @@
+node: haskell   job: 42255   scenarios: 500
+500 scenarios, 60 stations: input 0.003 s, compute 2.965 s, output 0.001 s -> /tmp/tmp4gjk399w/sequential/
+sequential: 3.0 s
+PASS  ranks=1  (500 scenarios, bit-identical)
+PASS  ranks=2  (500 scenarios, bit-identical)
+PASS  ranks=4  (500 scenarios, bit-identical)
+PASS  ranks=8  (500 scenarios, bit-identical)
+PASS  ranks=16  (500 scenarios, bit-identical)
+PASS  ranks=32  (500 scenarios, bit-identical)
+RESULT: all rank counts match the sequential run
+exit code: 0
