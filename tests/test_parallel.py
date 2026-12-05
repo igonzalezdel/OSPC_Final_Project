@@ -111,5 +111,41 @@ class TestEquivalenceScript(unittest.TestCase):
         self.assertEqual(code, 0)
 
 
+class TestPinningAndInstrumentation(unittest.TestCase):
+
+    def test_pinned_and_instrumented_runs_give_same_results(self):
+        data = load_railway_data(DATA)
+        plain, _ = run_parallel(data["network"], data["demand"], 60, 2, 42, PARAMS)
+        for pin in [False, True]:
+            for chunks_per_worker in [1, 16]:
+                rows, timing = run_parallel(data["network"], data["demand"], 60, 2, 42,
+                                            PARAMS, "python", chunks_per_worker,
+                                            pin=pin, instrument=True)
+                self.assertEqual(rows, plain)
+                stats = timing["chunk_stats"]
+                self.assertEqual(sum(s["n_scenarios"] for s in stats), 60)
+                self.assertEqual(len(stats), timing["n_chunks"])
+                for s in stats:
+                    self.assertLessEqual(s["t_start"], s["t_end"])
+                if pin and timing["pinned"]:
+                    self.assertTrue(all(s["affinity_size"] == 1 for s in stats))
+
+    def test_chunk_experiment_writes_both_csvs(self):
+        import importlib.util
+        path = Path(__file__).resolve().parents[1] / "scripts" / "run_chunk_experiment.py"
+        spec = importlib.util.spec_from_file_location("run_chunk_experiment", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            module.main(["--workers", "2", "--scenarios", "40", "--reps", "1",
+                         "--chunks", "1", "4", "--data", str(DATA), "--out", tmp])
+            runs = read_rows(f"{tmp}/runs.csv")
+            chunks = read_rows(f"{tmp}/chunks.csv")
+        self.assertEqual(len(runs), 1 + 4)              # header + 2 chunk sizes x 2 pin modes
+        self.assertEqual(len(chunks), 1 + 2 * (2 + 8))   # header + chunks of every run
+        checks = {(r[-2], r[-1]) for r in runs[1:]}
+        self.assertEqual(len(checks), 1)                 # same results in every configuration
+
+
 if __name__ == "__main__":
     unittest.main()
