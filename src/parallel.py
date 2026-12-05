@@ -6,9 +6,9 @@
 # the metric code of the sequential simulation (src/simulation.py) and the
 # scenario rules of src/scenarios.py, and it was tested against the
 # sequential version (tests/test_parallel.py).
-# ChatGPT (OpenAI) assisted with adding worker CPU-affinity reporting and
-# synchronising worker registration; the author reviewed and tested these
-# additions.
+# ChatGPT (OpenAI) assisted with worker CPU-affinity reporting, optional
+# physical-core pinning, and synchronising worker registration; the
+# author reviewed and tested these additions.
 #
 # Prompts included requests to parallelise independent Monte Carlo
 # scenarios with multiprocessing, keep results identical to the sequential
@@ -106,8 +106,33 @@ def build_scenario(network, links, seed, number, params):
 _shared = {}
 
 
+def physical_core_masks():
+    """Return the allowed logical CPUs grouped by physical core."""
+    if not hasattr(os, "sched_getaffinity"):
+        raise RuntimeError("CPU affinity is not supported on this system.")
+
+    masks = {}
+    for cpu in sorted(os.sched_getaffinity(0)):
+        topology = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
+        try:
+            package = (topology / "physical_package_id").read_text().strip()
+            core = (topology / "core_id").read_text().strip()
+        except OSError as error:
+            raise RuntimeError(
+                f"Cannot read CPU topology for logical CPU {cpu}."
+            ) from error
+
+        masks.setdefault((package, core), []).append(cpu)
+
+    return list(masks.values())
+
+
 def init_worker(network, demand, baseline, links, seed, params, kernel,
-                startup_barrier):
+                startup_barrier, cpu_masks=None):
+    if cpu_masks is not None:
+        cpu_mask = cpu_masks.get(timeout=120)
+        os.sched_setaffinity(0, set(cpu_mask))
+
     _shared.update(network=network, demand=demand, baseline=baseline,
                    links=links, seed=seed, params=params, kernel=kernel,
                    startup_barrier=startup_barrier)
@@ -150,7 +175,7 @@ def make_chunks(n_scenarios, workers, chunks_per_worker):
 
 
 def run_parallel(network, demand, n_scenarios, workers, seed, params,
-                 kernel="python", chunks_per_worker=4):
+                 kernel="python", chunks_per_worker=4, pin_workers=False):
     """Return (rows sorted by scenario, timing dict)."""
     baseline = solve(network, kernel)  # undisrupted network, once
     links = available_links(network)
@@ -161,11 +186,30 @@ def run_parallel(network, demand, n_scenarios, workers, seed, params,
     t0 = time.perf_counter()
     context = mp.get_context("spawn")
     startup_barrier = context.Barrier(workers)
+
+    cpu_masks = None
+    if pin_workers:
+        masks = physical_core_masks()
+        if len(masks) < workers:
+            raise RuntimeError(
+                f"Cannot pin {workers} workers: only {len(masks)} physical "
+                "cores are available to this process."
+            )
+        selected_masks = masks[:workers]
+        if any(len(mask) != 2 for mask in selected_masks):
+            raise RuntimeError(
+                "Cannot pin workers: each selected physical core must expose "
+                "exactly 2 logical CPUs."
+            )
+        cpu_masks = context.Queue()
+        for mask in selected_masks:
+            cpu_masks.put(mask)
+
     pool = context.Pool(
         processes=workers,
         initializer=init_worker,
         initargs=(network, demand, baseline, links, seed, params, kernel,
-                  startup_barrier),
+                  startup_barrier, cpu_masks),
     )
     # Tiny task so the start-up cost of the workers is measured on its own
     worker_affinity = pool.map(_ping, range(workers), chunksize=1)
@@ -177,6 +221,10 @@ def run_parallel(network, demand, n_scenarios, workers, seed, params,
         for chunk_rows in pool.imap_unordered(run_chunk, chunks):
             rows.extend(chunk_rows)
     compute_s = time.perf_counter() - t0
+
+    if cpu_masks is not None:
+        cpu_masks.close()
+        cpu_masks.join_thread()
 
     # Chunks finish in any order; sorting makes the output independent of it
     rows.sort(key=lambda r: r["scenario"])
@@ -264,6 +312,8 @@ def main(argv=None):
     parser.add_argument("--kernel", choices=["python", "numpy"], default="python",
                         help="Floyd-Warshall used inside each worker (python = same as baseline)")
     parser.add_argument("--chunks-per-worker", type=int, default=4)
+    parser.add_argument("--pin-workers", action="store_true",
+                        help="pin each worker to a separate physical core")
     parser.add_argument("--out", default=None,
                         help="output folder (default results/parallel_w<workers>_<scenarios>)")
     parser.add_argument("--timing-csv", default=None,
@@ -292,7 +342,8 @@ def main(argv=None):
         "max_delay": args.max_delay,
     }
     rows, timing = run_parallel(network, demand, args.scenarios, args.workers,
-                                args.seed, params, args.kernel, args.chunks_per_worker)
+                                args.seed, params, args.kernel,
+                                args.chunks_per_worker, args.pin_workers)
 
     n_cpus, n_cores = cpus_and_cores()
 

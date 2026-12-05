@@ -16,7 +16,8 @@ Usage (from the repository root, inside a Slurm job):
 #
 # This benchmark wrapper was developed as part of the OSPC group project.
 # ChatGPT (OpenAI) assisted with adding CPU-affinity fields to the timing
-# records; the author reviewed and tested these additions.
+# records and forwarding the optional worker-pinning flag; the author
+# reviewed and tested these additions.
 
 
 import argparse
@@ -103,7 +104,10 @@ def run_once(args, out_dir):
 
     from src.parallel import main as parallel
     start = time.perf_counter()
-    summary = parallel(common + ["--workers", str(args.workers), "--kernel", args.kernel])
+    parallel_args = common + ["--workers", str(args.workers), "--kernel", args.kernel]
+    if args.pin_workers:
+        parallel_args.append("--pin-workers")
+    summary = parallel(parallel_args)
     elapsed = time.perf_counter() - start
     timing = summary["timing_s"]
     return summary, {
@@ -175,6 +179,8 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data", default="data/madrid_cercanias")
     parser.add_argument("--kernel", choices=["python", "numpy"], default="python")
+    parser.add_argument("--pin-workers", action="store_true",
+                        help="pin multiprocessing workers to separate physical cores")
     parser.add_argument("--csv", type=Path, default=Path("results/timings/timings.csv"))
     args = parser.parse_args()
 
