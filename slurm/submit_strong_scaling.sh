@@ -25,4 +25,11 @@ sbatch "${NODE_OPTION[@]}" --cpus-per-task=2 slurm/benchmark.sh sequential 1 "$S
 for WORKERS in 1 2 4 8 16 32; do
     sbatch "${NODE_OPTION[@]}" --cpus-per-task=$((2 * WORKERS)) slurm/benchmark.sh multiprocessing "$WORKERS" "$SCENARIOS" "$REPS" "$CSV"
 done
-echo "Submitted 7 jobs${NODE:+ on $NODE}. Check with: squeue -u \$USER"
+# AI assistance: ChatGPT (OpenAI, https://chatgpt.com/)
+# Prompts included updating the sweep to support 64 workers
+# using 64 logical CPUs instead of 128.
+
+# Hyperthreading: 64 workers on 32 physical cores.
+sbatch "${NODE_OPTION[@]}" --cpus-per-task=64 slurm/benchmark.sh multiprocessing 64 "$SCENARIOS" "$REPS" "$CSV" python 1
+
+echo "Submitted 8 jobs${NODE:+ on $NODE}. Check with: squeue -u \$USER"

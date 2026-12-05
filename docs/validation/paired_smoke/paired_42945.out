@@ -1,0 +1,26 @@
+Job ID: 42945
+Restart count: 0
+Node: haskell
+Git commit: 00a6a9366054358518a58c658728105c21b11132
+Workers or ranks: 2
+Allocated logical CPUs: 4
+Scenarios: 2000
+Seed: 42
+Starting pair 1
+Running multiprocessing, repetition 1
+2000 scenarios, 2 workers (python): startup 0.10 s, compute 6.25 s, total 6.37 s -> /tmp/tmp54fg4e23/
+multiprocessing | 2 workers | 2000 scenarios | rep 1: elapsed 6.37 s (compute 6.25 s, startup 0.10 s), node load 65.5 -> results/timings/paired_w2_job42945_attempt0_pool.csv
+Running MPI, repetition 1
+2000 scenarios, 2 ranks on 1 node(s) (python): input 0.003 s, bcast 0.000 s, compute 6.16 s, gather 0.001 s, output 0.002 s, total 6.19 s -> results/mpi_runs/paired_job42945_attempt0_rep1/
+Completed pair 1
+Starting pair 2
+Running MPI, repetition 2
+2000 scenarios, 2 ranks on 1 node(s) (python): input 0.003 s, bcast 0.000 s, compute 6.16 s, gather 0.001 s, output 0.002 s, total 6.16 s -> results/mpi_runs/paired_job42945_attempt0_rep2/
+Running multiprocessing, repetition 2
+2000 scenarios, 2 workers (python): startup 0.10 s, compute 6.15 s, total 6.26 s -> /tmp/tmp5muz57fa/
+multiprocessing | 2 workers | 2000 scenarios | rep 2: elapsed 6.26 s (compute 6.15 s, startup 0.10 s), node load 65.62 -> results/timings/paired_w2_job42945_attempt0_pool.csv
+Completed pair 2
+All requested benchmark pairs completed.
+Multiprocessing results: results/timings/paired_w2_job42945_attempt0_pool.csv
+MPI results: results/timings/paired_w2_job42945_attempt0_mpi.csv
+Wall-clock results: results/timings/paired_w2_job42945_attempt0_wall.csv

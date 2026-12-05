@@ -1,0 +1,6 @@
+JobID             State    Elapsed ExitCode 
+------------ ---------- ---------- -------- 
+42906         COMPLETED   00:00:15      0:0 
+42906.batch   COMPLETED   00:00:15      0:0 
+42906.0       COMPLETED   00:00:03      0:0 
+42906.1       COMPLETED   00:00:10      0:0 
