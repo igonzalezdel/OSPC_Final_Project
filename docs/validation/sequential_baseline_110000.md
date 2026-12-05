@@ -85,7 +85,7 @@ ChatGPT (OpenAI, https://chatgpt.com/) was used to assist with planning the sequ
 
 Prompts included requests to validate the workload size, understand Slurm preemption and automatic restarts, assess experimental comparability and organize the benchmark evidence.
 
-We executed the benchmarks on the University HPC cluster and preserved the original timing measurements and Slurm execution records for verification. The original measurements and available Slurm records have been preserved for verification.
+We executed the benchmarks on the University HPC cluster and preserved the original timing measurements and Slurm execution records for verification.
 
 **References**
 
