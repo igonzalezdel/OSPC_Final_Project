@@ -6,6 +6,9 @@
 # the metric code of the sequential simulation (src/simulation.py) and the
 # scenario rules of src/scenarios.py, and it was tested against the
 # sequential version (tests/test_parallel.py).
+# ChatGPT (OpenAI) assisted with adding worker CPU-affinity reporting and
+# synchronising worker registration; the author reviewed and tested these
+# additions.
 #
 # Prompts included requests to parallelise independent Monte Carlo
 # scenarios with multiprocessing, keep results identical to the sequential
@@ -103,9 +106,11 @@ def build_scenario(network, links, seed, number, params):
 _shared = {}
 
 
-def init_worker(network, demand, baseline, links, seed, params, kernel):
+def init_worker(network, demand, baseline, links, seed, params, kernel,
+                startup_barrier):
     _shared.update(network=network, demand=demand, baseline=baseline,
-                   links=links, seed=seed, params=params, kernel=kernel)
+                   links=links, seed=seed, params=params, kernel=kernel,
+                   startup_barrier=startup_barrier)
 
 
 def solve(matrix, kernel):
@@ -154,13 +159,16 @@ def run_parallel(network, demand, n_scenarios, workers, seed, params,
     chunks = make_chunks(n_scenarios, workers, chunks_per_worker)
 
     t0 = time.perf_counter()
-    pool = mp.get_context("spawn").Pool(
+    context = mp.get_context("spawn")
+    startup_barrier = context.Barrier(workers)
+    pool = context.Pool(
         processes=workers,
         initializer=init_worker,
-        initargs=(network, demand, baseline, links, seed, params, kernel),
+        initargs=(network, demand, baseline, links, seed, params, kernel,
+                  startup_barrier),
     )
     # Tiny task so the start-up cost of the workers is measured on its own
-    pool.map(_ping, range(workers), chunksize=1)
+    worker_affinity = pool.map(_ping, range(workers), chunksize=1)
     startup_s = time.perf_counter() - t0
 
     t0 = time.perf_counter()
@@ -172,11 +180,21 @@ def run_parallel(network, demand, n_scenarios, workers, seed, params,
 
     # Chunks finish in any order; sorting makes the output independent of it
     rows.sort(key=lambda r: r["scenario"])
-    return rows, {"pool_startup": startup_s, "compute": compute_s, "n_chunks": len(chunks)}
+    return rows, {
+        "pool_startup": startup_s,
+        "compute": compute_s,
+        "n_chunks": len(chunks),
+        "worker_affinity": sorted(worker_affinity, key=lambda item: item["pid"]),
+    }
 
 
 def _ping(_):
-    return os.getpid()
+    _shared["startup_barrier"].wait(timeout=120)
+    return {
+        "pid": os.getpid(),
+        "logical_cpus": sorted(os.sched_getaffinity(0))
+        if hasattr(os, "sched_getaffinity") else [],
+    }
 
 
 def cpus_and_cores():
@@ -314,6 +332,7 @@ def main(argv=None):
         "node": platform.node(),
         "cpus_available": n_cpus,
         "physical_cores_available": n_cores,
+        "worker_affinity": timing["worker_affinity"],
         "python": platform.python_version(),
         "numpy": np.__version__,
         "date": date.today().isoformat(),
