@@ -1,0 +1,9 @@
+node: haskell   job: 42347   cpus: 62   scenarios: 500   kernel: python   workers: 64
+commit: af5d46a
+500 scenarios, 60 stations: input 0.002 s, compute 2.944 s, output 0.001 s -> /tmp/tmpmxlbjric/sequential/
+sequential: 3.0 s
+WARNING: 64 workers but only 31 physical cores (62 CPUs). Timings will not show real speedup.
+500 scenarios, 64 workers (python): startup 14.20 s, compute 0.17 s, total 14.38 s -> /tmp/tmpmxlbjric/parallel_w64/
+PASS  workers=64  (500 scenarios, bit-identical)
+RESULT: all worker counts match the sequential run
+exit code: 0
