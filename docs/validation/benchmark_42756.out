@@ -1,0 +1,18 @@
+Job ID: 42756
+Node: haskell
+Allocated CPUs: 2
+Date (UTC): 2026-12-05T12:43:48Z
+Node load: 110.50
+Git commit: ec827a6bfcc278875781ecc3a199b67aef931a7b
+Run: sequential, 1 workers, 110000 scenarios, 5 repetitions, kernel=python, cpus_per_worker=2 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+110000 scenarios, 60 stations: input 0.005 s, compute 756.895 s, output 0.212 s -> /tmp/tmpm4v4f5dg/
+sequential | 1 workers | 110000 scenarios | rep 1: elapsed 757.37 s (compute 756.89 s, startup 0.00 s), node load 110.5 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+110000 scenarios, 60 stations: input 0.005 s, compute 765.807 s, output 0.212 s -> /tmp/tmpquirgwkf/
+sequential | 1 workers | 110000 scenarios | rep 2: elapsed 766.20 s (compute 765.81 s, startup 0.00 s), node load 146.23 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+110000 scenarios, 60 stations: input 0.004 s, compute 778.625 s, output 0.193 s -> /tmp/tmpfhxk26cq/
+sequential | 1 workers | 110000 scenarios | rep 3: elapsed 778.98 s (compute 778.63 s, startup 0.00 s), node load 146.76 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+110000 scenarios, 60 stations: input 0.002 s, compute 724.662 s, output 0.159 s -> /tmp/tmp6smzwh7p/
+sequential | 1 workers | 110000 scenarios | rep 4: elapsed 724.96 s (compute 724.66 s, startup 0.00 s), node load 143.83 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+110000 scenarios, 60 stations: input 0.002 s, compute 672.147 s, output 0.155 s -> /tmp/tmp9aa4szv8/
+sequential | 1 workers | 110000 scenarios | rep 5: elapsed 672.44 s (compute 672.15 s, startup 0.00 s), node load 99.85 -> results/timings/final_sequential_110000_20261205T103702Z.csv
+Finished: 5 rows added to results/timings/final_sequential_110000_20261205T103702Z.csv
