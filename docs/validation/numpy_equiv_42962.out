@@ -1,0 +1,32 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+500 scenarios, 60 stations: input 0.001 s, compute 3.175 s, output 0.001 s -> /tmp/tmpyc065eb3/sequential/
+sequential: 3.2 s
+500 scenarios, 1 workers (numpy): startup 0.24 s, compute 0.16 s, total 0.40 s -> /tmp/tmpyc065eb3/parallel_w1/
+PASS  workers=1  (500 scenarios, bit-identical)
+500 scenarios, 2 workers (numpy): startup 0.46 s, compute 0.09 s, total 0.55 s -> /tmp/tmpyc065eb3/parallel_w2/
+PASS  workers=2  (500 scenarios, bit-identical)
+500 scenarios, 4 workers (numpy): startup 0.96 s, compute 0.06 s, total 1.02 s -> /tmp/tmpyc065eb3/parallel_w4/
+PASS  workers=4  (500 scenarios, bit-identical)
+500 scenarios, 8 workers (numpy): startup 1.81 s, compute 0.05 s, total 1.86 s -> /tmp/tmpyc065eb3/parallel_w8/
+PASS  workers=8  (500 scenarios, bit-identical)
+WARNING: 16 workers but only 8 physical cores (16 CPUs). Timings will not show real speedup.
+500 scenarios, 16 workers (numpy): startup 3.63 s, compute 0.06 s, total 3.70 s -> /tmp/tmpyc065eb3/parallel_w16/
+PASS  workers=16  (500 scenarios, bit-identical)
+WARNING: 32 workers but only 8 physical cores (16 CPUs). Timings will not show real speedup.
+500 scenarios, 32 workers (numpy): startup 7.30 s, compute 0.13 s, total 7.43 s -> /tmp/tmpyc065eb3/parallel_w32/
+PASS  workers=32  (500 scenarios, bit-identical)
+RESULT: all worker counts match the sequential run
