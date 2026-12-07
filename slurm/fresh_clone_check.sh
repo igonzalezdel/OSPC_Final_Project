@@ -1,0 +1,70 @@
+#!/bin/bash
+# AI USE AND REFERENCES
+#
+# This script was developed with assistance from Claude (Anthropic). It follows
+# the environment setup of slurm/mpi_run.sh and the small run of README Section 5.
+#
+# Fresh-clone check: clones the repository into an empty temporary folder, runs
+# the small README configuration (5 scenarios, seed 42) with the sequential,
+# multiprocessing and MPI (2 ranks) versions, and checks that the three outputs
+# are identical. Nothing is written inside the working copy you submit from.
+#
+# Submit from any folder (logs/ must exist: mkdir -p logs):
+#   sbatch slurm/fresh_clone_check.sh [branch]
+# The default branch is main. The result is in logs/fresh_clone_<jobid>.out.
+#SBATCH --job-name=fresh_clone
+#SBATCH --partition=cpu
+#SBATCH --nodes=1
+#SBATCH --ntasks=2
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=8G
+#SBATCH --time=00:15:00
+#SBATCH --output=logs/fresh_clone_%j.out
+#SBATCH --error=logs/fresh_clone_%j.err
+
+set -uo pipefail
+BRANCH=${1:-main}
+URL=https://github.com/igonzalezdel/OSPC_Final_Project.git
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+START=$(date +%s)
+FAIL=0
+step() { echo; echo "== $*"; }
+check() { if "$@"; then echo "OK:   $*"; else echo "FAIL: $*"; FAIL=1; fi; }
+
+step "Clone $URL ($BRANCH) into a temporary folder"
+check git clone --quiet --branch "$BRANCH" "$URL" "$WORK/repo"
+cd "$WORK/repo" || exit 1
+echo "Commit: $(git rev-parse --short HEAD)"
+
+step "Load the modules (README Section 4 and slurm/mpi_run.sh)"
+type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
+module load SciPy-bundle/2023.11-gfbf-2023b
+module load mpi4py/3.1.5-gompi-2023b
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+python --version
+
+step "Sequential, 5 scenarios, seed 42 (README Section 5, step 1)"
+check python -m src.simulation --scenarios 5 --seed 42 --out results/fc_seq
+
+step "Multiprocessing, 2 workers (README Section 5, step 2)"
+check python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel python --out results/fc_par
+
+step "MPI, 2 ranks (docs/README_mpi.md)"
+check srun -n 2 --cpus-per-task=2 python -m src.mpi_simulation --scenarios 5 --seed 42 --out results/fc_mpi
+
+step "Compare the three outputs"
+check diff -q results/fc_seq/scenarios.csv results/fc_par/scenarios.csv
+check diff -q results/fc_seq/scenarios.csv results/fc_mpi/scenarios.csv
+
+step "Unit tests"
+check python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation
+
+ELAPSED=$(( $(date +%s) - START ))
+echo
+if [ "$FAIL" -eq 0 ]; then
+    echo "FRESH CLONE CHECK: PASSED in ${ELAPSED} s (commit $(git rev-parse --short HEAD), node $(hostname), job ${SLURM_JOB_ID:-none})"
+else
+    echo "FRESH CLONE CHECK: FAILED after ${ELAPSED} s (see the FAIL lines above)"
+    exit 1
+fi
