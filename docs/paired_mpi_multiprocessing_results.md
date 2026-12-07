@@ -130,6 +130,8 @@ This means that some timing variation may reflect external system activity rathe
 
 The external wall-time comparison also has an important limitation: MPI includes `srun` launcher startup, whereas the multiprocessing measurement does not include an equivalent launcher.
 
+A 64-worker configuration using 64 logical CPUs was considered but not executed. Unlike the configurations tested here, it would place two workers on the two SMT threads of each physical core. Given the shared HPC environment and the risk of increasing CPU contention for other users, we limited the controlled comparison to 32 workers/ranks. Consequently, no conclusions about performance beyond 32 workers/ranks are drawn.
+
 Finally, the experiment covers one dataset, one scenario count, one random seed and the Python kernel. The results should not be generalized to all workloads or to the NumPy implementation.
 
 ## 7. Conclusions
