@@ -168,6 +168,7 @@ def main():
         mpi_command = [
             "srun",
             "--exact",
+            "--overlap",
             "--ntasks", str(args.workers),
             "--cpus-per-task", "2",
             "--cpu-bind=cores",
