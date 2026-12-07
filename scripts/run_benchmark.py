@@ -12,9 +12,18 @@ Usage (from the repository root, inside a Slurm job):
         --csv results/timings/strong_scaling.csv
 """
 
+# AI USE AND REFERENCES
+#
+# This benchmark wrapper was developed as part of the OSPC group project.
+# ChatGPT (OpenAI) assisted with adding CPU-affinity fields to the timing
+# records and forwarding the optional worker-pinning flag; the author
+# reviewed and tested these additions.
+
+
 import argparse
 import csv
 import fcntl
+import json
 import os
 import platform
 import subprocess
@@ -34,7 +43,10 @@ SCHEMA_COLUMNS = [
     "write_s", "elapsed_s", "node", "slurm_job_id", "node_load_1m",
 ]
 # Extra columns after the agreed ones (useful for the overhead analysis)
-EXTRA_COLUMNS = ["pool_startup_s", "cpus", "physical_cores", "kernel"]
+EXTRA_COLUMNS = [
+    "pool_startup_s", "cpus", "physical_cores",
+    "parent_cpu_affinity", "worker_affinity", "kernel",
+]
 COLUMNS = SCHEMA_COLUMNS + EXTRA_COLUMNS
 
 
@@ -92,7 +104,10 @@ def run_once(args, out_dir):
 
     from src.parallel import main as parallel
     start = time.perf_counter()
-    summary = parallel(common + ["--workers", str(args.workers), "--kernel", args.kernel])
+    parallel_args = common + ["--workers", str(args.workers), "--kernel", args.kernel]
+    if args.pin_workers:
+        parallel_args.append("--pin-workers")
+    summary = parallel(parallel_args)
     elapsed = time.perf_counter() - start
     timing = summary["timing_s"]
     return summary, {
@@ -101,6 +116,7 @@ def run_once(args, out_dir):
         "write_s": timing["output"],
         "elapsed_s": elapsed,
         "pool_startup_s": timing["pool_startup"],
+        "worker_affinity": summary["worker_affinity"],
         "kernel": args.kernel,
     }
 
@@ -169,6 +185,8 @@ def main():
     parser.add_argument("--allow-hyperthreads", action="store_true",
                         help="allow more workers than physical cores (one worker per "
                              "logical CPU, e.g. 64 workers on 64 CPUs = 32 cores)")
+    parser.add_argument("--pin-workers", action="store_true",
+                        help="pin multiprocessing workers to separate physical cores")
     parser.add_argument("--csv", type=Path, default=Path("results/timings/timings.csv"))
     args = parser.parse_args()
 
@@ -195,7 +213,12 @@ def main():
         "node_load_1m": load_before,
         "cpus": cpus,
         "physical_cores": cores if cores is not None else "",
+        "parent_cpu_affinity": json.dumps(
+            sorted(os.sched_getaffinity(0))
+            if hasattr(os, "sched_getaffinity") else []
+        ),
         **timing,
+        "worker_affinity": json.dumps(timing.get("worker_affinity", [])),
     }
     row["workers"] = summary.get("workers", 1)
 

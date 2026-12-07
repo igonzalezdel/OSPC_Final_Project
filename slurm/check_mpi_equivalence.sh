@@ -1,13 +1,14 @@
 #!/bin/bash
-# AI USE: written with assistance from Claude (Anthropic), reviewed by the author.
+# AI USE: originally written with assistance from Claude (Anthropic), extended with ChatGPT (OpenAI), reviewed by the author.
 #
-# Check that the MPI version matches the sequential run for 1, 2, 4, 8 and 16
+# Check that the MPI version matches the sequential run for 1, 2, 4, 8, 16 and 32
 # ranks before any timing run. Correctness only, not speed.
 # Submit from the repository root:   sbatch slurm/check_mpi_equivalence.sh [scenarios]
 #SBATCH --job-name=check_mpi
 #SBATCH --partition=cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks=16
+#SBATCH --nodelist=haskell
+#SBATCH --ntasks=32
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
 #SBATCH --time=00:30:00
@@ -21,7 +22,7 @@ module load mpi4py/3.1.5-gompi-2023b
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 echo "node: $(hostname)   job: $SLURM_JOB_ID   scenarios: $SCENARIOS"
-python scripts/check_mpi_equivalence.py --scenarios "$SCENARIOS" --ranks 1 2 4 8 16 --launcher srun
+python scripts/check_mpi_equivalence.py --scenarios "$SCENARIOS" --ranks 1 2 4 8 16 32 --launcher srun
 STATUS=$?
 echo "exit code: $STATUS"
 exit $STATUS
