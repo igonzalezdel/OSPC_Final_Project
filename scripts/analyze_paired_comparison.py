@@ -20,12 +20,22 @@ import sys
 from pathlib import Path
 
 WORKERS = [1, 2, 4, 8, 16, 32]
+OPTIONAL_WORKERS = [64]  # 64 workers on 64 logical CPUs (32 physical cores, SMT)
 SCENARIOS = 110000
 SEED = 42
 REPETITIONS = 5
-BASELINE_S = 658.4974
 
-TIMING_DIR = Path("results/timings")
+# Sequential baseline: job 43417 on haskell, commit 9e6ff7e, 110,000 scenarios,
+# median of 5 runs (docs/timings/final_sequential_validation.csv).
+# Speedups must compare like with like: compute with compute, elapsed with elapsed.
+BASELINE_COMPUTE_S = 658.2329
+BASELINE_ELAPSED_S = 658.4974
+BASELINE = {"compute": BASELINE_COMPUTE_S, "elapsed": BASELINE_ELAPSED_S}
+
+# Raw per-job CSVs. The archived copies in GitHub are the default, so the
+# summary can be rebuilt from a fresh clone; pass results/timings to use the
+# live cluster files instead.
+TIMING_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/timings/paired_raw")
 OUTPUT_DIR = Path("docs/timings")
 
 
@@ -46,6 +56,11 @@ def read_csv(path, required):
 
 
 def check_common(rows, workers, implementation, job_id):
+    commits = {row["git_commit"] for row in rows}
+    if len(commits) != 1:
+        raise ValueError(
+            f"{implementation}, {workers} workers: several git commits {sorted(commits)}"
+        )
     for row in rows:
         expected = {
             "workers": workers,
@@ -55,7 +70,6 @@ def check_common(rows, workers, implementation, job_id):
             "implementation": implementation,
             "node": "haskell",
             "slurm_job_id": job_id,
-            "git_commit": "fa71080",
         }
         for field, value in expected.items():
             if row[field] != str(value):
@@ -100,7 +114,11 @@ def main():
     summary_rows = []
     detail_rows = []
 
-    for workers in WORKERS:
+    optional = [
+        w for w in OPTIONAL_WORKERS
+        if list(TIMING_DIR.glob(f"paired_w{w}_s{SCENARIOS}_job*_comparison.csv"))
+    ]
+    for workers in WORKERS + optional:
         pattern = f"paired_w{workers}_s{SCENARIOS}_job*_comparison.csv"
         matches = list(TIMING_DIR.glob(pattern))
         if len(matches) != 1:
@@ -236,9 +254,12 @@ def main():
             summary[f"{prefix_name}_{name}_median_s"] = f"{med:.4f}"
             summary[f"{prefix_name}_{name}_min_s"] = f"{low:.4f}"
             summary[f"{prefix_name}_{name}_max_s"] = f"{high:.4f}"
-            summary[f"{prefix_name}_{name}_speedup"] = f"{BASELINE_S / med:.4f}"
+            baseline = BASELINE[name]
+            summary[f"{prefix_name}_{name}_speedup"] = f"{baseline / med:.4f}"
+            # Efficiency per physical core: 64 workers run on 32 cores.
+            cores = min(workers, 32)
             summary[f"{prefix_name}_{name}_efficiency"] = (
-                f"{BASELINE_S / med / workers:.4f}"
+                f"{baseline / med / cores:.4f}"
             )
 
         mp_external = [
@@ -251,8 +272,10 @@ def main():
             "repetitions": REPETITIONS,
             "job_id": job_id,
             "node": "haskell",
-            "git_commit": "fa71080",
-            "sequential_baseline_s": f"{BASELINE_S:.4f}",
+            "git_commit": mp_rows[0]["git_commit"],
+            "physical_cores": min(workers, 32),
+            "sequential_baseline_compute_s": f"{BASELINE_COMPUTE_S:.4f}",
+            "sequential_baseline_elapsed_s": f"{BASELINE_ELAPSED_S:.4f}",
         }
 
         add_summary("compute", mp_rows, "compute_s", "mp")
@@ -288,7 +311,9 @@ def main():
     write_table(OUTPUT_DIR / "paired_campaign_summary.csv", summary_rows)
     write_table(OUTPUT_DIR / "paired_campaign_repetitions.csv", detail_rows)
 
-    print("\nCampaign validation successful: 6 configurations, 30 paired repetitions.")
+    n = len(summary_rows)
+    print(f"\nCampaign validation successful: {n} configurations, "
+          f"{n * REPETITIONS} paired repetitions.")
     print(f"Summary: {OUTPUT_DIR / 'paired_campaign_summary.csv'}")
     print(f"Repetitions: {OUTPUT_DIR / 'paired_campaign_repetitions.csv'}")
 

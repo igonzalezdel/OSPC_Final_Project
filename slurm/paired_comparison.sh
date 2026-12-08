@@ -4,7 +4,7 @@
 #
 # Usage:
 #   sbatch --nodelist=haskell \
-#     --cpus-per-task=<2 x workers> \
+#     --cpus-per-task=<2 x workers, or 64 for 64 workers> \
 #     slurm/paired_comparison.sh <workers> [scenarios] [reps]
 #
 # AI USE AND REFERENCES
@@ -28,12 +28,18 @@ WORKERS=${1:?usage: paired_comparison.sh <workers> [scenarios] [reps]}
 SCENARIOS=${2:-110000}
 REPS=${3:-5}
 
-if [[ ! "$WORKERS" =~ ^(1|2|4|8|16|32)$ ]]; then
-    echo "ERROR: workers must be 1, 2, 4, 8, 16, or 32" >&2
+if [[ ! "$WORKERS" =~ ^(1|2|4|8|16|32|64)$ ]]; then
+    echo "ERROR: workers must be 1, 2, 4, 8, 16, 32 or 64" >&2
     exit 2
 fi
 
-EXPECTED_CPUS=$((2 * WORKERS))
+# 64 workers use one logical CPU each (64 CPUs = 32 physical cores, SMT),
+# so the job stays within the 64-CPU per-user limit.
+if [[ "$WORKERS" -eq 64 ]]; then
+    EXPECTED_CPUS=64
+else
+    EXPECTED_CPUS=$((2 * WORKERS))
+fi
 if [[ "$SLURM_CPUS_PER_TASK" -ne "$EXPECTED_CPUS" ]]; then
     echo "ERROR: expected $EXPECTED_CPUS allocated CPUs, got $SLURM_CPUS_PER_TASK" >&2
     exit 2
