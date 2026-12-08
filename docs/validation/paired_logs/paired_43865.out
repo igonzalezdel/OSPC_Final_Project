@@ -1,0 +1,68 @@
+Job ID: 43865
+Node: haskell
+Allocated tasks: 1
+Allocated CPUs per task: 64
+Workers/ranks: 64
+Scenarios: 110000
+Repetitions: 5
+Date (UTC): 2026-12-08T13:58:12Z
+Node load: 46.13
+Git commit: 8840ac8faa8a6c0276ec9fad43d28fb6262cb602
+Node: haskell
+Workers/ranks: 64
+Allocated CPUs: 64
+Scenarios: 110000; seed: 42
+Repetitions: 5; kernel: python
+Initial node load: 46.13
+Git commit: 8840ac8
+
+========== REPETITION 1/5 ==========
+WARNING: 64 workers but only 32 physical cores (64 CPUs). Timings will not show real speedup.
+110000 scenarios, 64 workers (python): startup 2.82 s, compute 17.92 s, total 20.85 s -> /tmp/tmpogi_213f/
+multiprocessing | 64 workers | 110000 scenarios | rep 1: elapsed 20.88 s (compute 17.92 s, startup 2.82 s), node load 46.13 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+PAIRED | multiprocessing | repetition 1 | external wall time 21.02 s
+110000 scenarios, 64 ranks on 1 node(s) (python): input 0.004 s, bcast 0.001 s, compute 17.99 s, gather 0.007 s, output 0.097 s, total 18.20 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w64_job43865_rep1_mpi/
+PAIRED | mpi | repetition 1 | external wall time 33.74 s
+Completed paired repetition 1
+
+========== REPETITION 2/5 ==========
+110000 scenarios, 64 ranks on 1 node(s) (python): input 0.005 s, bcast 0.001 s, compute 18.12 s, gather 0.007 s, output 0.098 s, total 18.33 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w64_job43865_rep2_mpi/
+PAIRED | mpi | repetition 2 | external wall time 32.18 s
+WARNING: 64 workers but only 32 physical cores (64 CPUs). Timings will not show real speedup.
+110000 scenarios, 64 workers (python): startup 2.84 s, compute 17.25 s, total 20.20 s -> /tmp/tmprk_8i2rj/
+multiprocessing | 64 workers | 110000 scenarios | rep 2: elapsed 20.23 s (compute 17.25 s, startup 2.84 s), node load 81.5 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+PAIRED | multiprocessing | repetition 2 | external wall time 20.37 s
+Completed paired repetition 2
+
+========== REPETITION 3/5 ==========
+WARNING: 64 workers but only 32 physical cores (64 CPUs). Timings will not show real speedup.
+110000 scenarios, 64 workers (python): startup 2.83 s, compute 17.12 s, total 20.07 s -> /tmp/tmpo7s0e4jq/
+multiprocessing | 64 workers | 110000 scenarios | rep 3: elapsed 20.10 s (compute 17.12 s, startup 2.83 s), node load 82.04 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+PAIRED | multiprocessing | repetition 3 | external wall time 20.22 s
+110000 scenarios, 64 ranks on 1 node(s) (python): input 0.003 s, bcast 0.001 s, compute 17.44 s, gather 0.006 s, output 0.095 s, total 17.65 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w64_job43865_rep3_mpi/
+PAIRED | mpi | repetition 3 | external wall time 34.79 s
+Completed paired repetition 3
+
+========== REPETITION 4/5 ==========
+110000 scenarios, 64 ranks on 1 node(s) (python): input 0.004 s, bcast 0.001 s, compute 17.73 s, gather 0.007 s, output 0.096 s, total 17.95 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w64_job43865_rep4_mpi/
+PAIRED | mpi | repetition 4 | external wall time 35.00 s
+WARNING: 64 workers but only 32 physical cores (64 CPUs). Timings will not show real speedup.
+110000 scenarios, 64 workers (python): startup 2.84 s, compute 18.00 s, total 20.95 s -> /tmp/tmpbu9x1klm/
+multiprocessing | 64 workers | 110000 scenarios | rep 4: elapsed 20.98 s (compute 18.00 s, startup 2.84 s), node load 86.39 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+PAIRED | multiprocessing | repetition 4 | external wall time 21.11 s
+Completed paired repetition 4
+
+========== REPETITION 5/5 ==========
+WARNING: 64 workers but only 32 physical cores (64 CPUs). Timings will not show real speedup.
+110000 scenarios, 64 workers (python): startup 2.83 s, compute 17.77 s, total 20.71 s -> /tmp/tmpfyq8gnsn/
+multiprocessing | 64 workers | 110000 scenarios | rep 5: elapsed 20.73 s (compute 17.77 s, startup 2.83 s), node load 81.43 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+PAIRED | multiprocessing | repetition 5 | external wall time 20.86 s
+110000 scenarios, 64 ranks on 1 node(s) (python): input 0.004 s, bcast 0.001 s, compute 18.23 s, gather 0.007 s, output 0.094 s, total 18.44 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w64_job43865_rep5_mpi/
+PAIRED | mpi | repetition 5 | external wall time 36.36 s
+Completed paired repetition 5
+
+Paired comparison completed successfully.
+Multiprocessing timings: /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_multiprocessing.csv
+MPI timings:             /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_mpi.csv
+External paired timings: /home/pc49/OSPC_Final_Project/results/timings/paired_w64_s110000_job43865_comparison.csv
+Paired comparison job completed.
