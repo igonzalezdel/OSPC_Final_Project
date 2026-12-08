@@ -41,6 +41,10 @@ step "Load the modules (README Section 4 and slurm/mpi_run.sh)"
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
 module load SciPy-bundle/2023.11-gfbf-2023b
 module load mpi4py/3.1.5-gompi-2023b
+# Plot scripts need matplotlib (not part of SciPy-bundle). Check the exact name
+# with: module avail matplotlib
+module load matplotlib/3.8.2-gfbf-2023b 2>/dev/null || echo "NOTE: matplotlib module not loaded"
+check python -c "import matplotlib, pandas"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 python --version
 
@@ -53,9 +57,25 @@ check python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel python
 step "MPI, 2 ranks (docs/README_mpi.md)"
 check srun -n 2 --cpus-per-task=2 python -m src.mpi_simulation --scenarios 5 --seed 42 --out results/fc_mpi
 
-step "Compare the three outputs"
+step "NumPy kernel, 2 workers (docs/numpy_scaling.md)"
+check python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel numpy --out results/fc_numpy
+
+step "Compare the four outputs"
 check diff -q results/fc_seq/scenarios.csv results/fc_par/scenarios.csv
 check diff -q results/fc_seq/scenarios.csv results/fc_mpi/scenarios.csv
+check diff -q results/fc_seq/scenarios.csv results/fc_numpy/scenarios.csv
+
+step "Rebuild the final tables and figures from the archived CSVs"
+mkdir -p results/fc_plots
+check python scripts/plot_scaling.py docs/timings/strong_scaling_haskell.csv --scenarios 100000 --kernel python --baseline multiprocessing
+check python scripts/plot_weak_scaling.py docs/timings/weak_scaling_haskell.csv --out-dir results/fc_plots/weak
+check python scripts/analyze_chunk_experiment.py --runs docs/timings/chunk_experiment/runs.csv --out results/fc_plots/chunk --plots results/fc_plots/chunk
+check python scripts/estimate_serial_fraction.py
+if [ -d docs/timings/paired_raw ]; then
+    check python scripts/analyze_paired_comparison.py docs/timings/paired_raw
+fi
+check python scripts/plot_paired_comparison.py
+check test -s docs/plots/paired_compute_speedup.png
 
 step "Unit tests"
 check python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation

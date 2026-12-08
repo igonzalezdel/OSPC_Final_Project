@@ -1,0 +1,8 @@
+# Versions used on the IE HPC cluster (EESSI modules
+# SciPy-bundle/2023.11-gfbf-2023b and mpi4py/3.1.5-gompi-2023b).
+# On the cluster, load the modules instead of installing these.
+numpy==1.26.2
+scipy==1.11.4
+pandas>=2.1
+matplotlib>=3.8
+mpi4py==3.1.5   # needs an MPI library (e.g. OpenMPI) on the machine
