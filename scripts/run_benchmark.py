@@ -107,6 +107,8 @@ def run_once(args, out_dir):
     parallel_args = common + ["--workers", str(args.workers), "--kernel", args.kernel]
     if args.pin_workers:
         parallel_args.append("--pin-workers")
+    if args.pin:
+        parallel_args.append("--pin")
     summary = parallel(parallel_args)
     elapsed = time.perf_counter() - start
     timing = summary["timing_s"]
@@ -187,6 +189,9 @@ def main():
                              "logical CPU, e.g. 64 workers on 64 CPUs = 32 cores)")
     parser.add_argument("--pin-workers", action="store_true",
                         help="pin multiprocessing workers to separate physical cores")
+    parser.add_argument("--pin", action="store_true",
+                        help="pin each multiprocessing worker to one logical CPU "
+                             "(used for 64 workers on 64 logical CPUs)")
     parser.add_argument("--csv", type=Path, default=Path("results/timings/timings.csv"))
     args = parser.parse_args()
 

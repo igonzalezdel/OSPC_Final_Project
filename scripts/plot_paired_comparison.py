@@ -19,17 +19,21 @@ import matplotlib.pyplot as plt
 
 INPUT = Path("docs/timings/paired_campaign_summary.csv")
 OUTPUT = Path("docs/plots")
-WORKERS = [1, 2, 4, 8, 16, 32]
+BASE_WORKERS = [1, 2, 4, 8, 16, 32]  # one physical core per worker
+WORKERS = BASE_WORKERS  # becomes [..., 64] when the 64-worker row is present
 
 
 def read_summary():
+    global WORKERS
     with INPUT.open(newline="", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
     rows.sort(key=lambda row: int(row["workers"]))
 
-    if [int(row["workers"]) for row in rows] != WORKERS:
-        raise ValueError("Expected exactly the six configurations: 1, 2, 4, 8, 16, 32")
+    found = [int(row["workers"]) for row in rows]
+    if found not in (BASE_WORKERS, BASE_WORKERS + [64]):
+        raise ValueError(f"Expected workers 1-32 (optionally 64), got {found}")
+    WORKERS = found
 
     return rows
 
@@ -49,7 +53,13 @@ def main():
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(WORKERS, mp_speedup, marker="o", label="Multiprocessing")
     ax.plot(WORKERS, mpi_speedup, marker="s", label="MPI")
-    ax.plot(WORKERS, WORKERS, linestyle="--", label="Ideal linear speedup")
+    # Ideal speedup is limited by the 32 physical cores; 64 workers use SMT.
+    ax.plot(WORKERS, [min(w, 32) for w in WORKERS], linestyle="--",
+            label="Ideal (one worker per physical core)")
+    if 64 in WORKERS:
+        ax.axvline(32, color="grey", linewidth=0.8, alpha=0.6)
+        ax.annotate("64 workers share\n32 physical cores (SMT)", (64, mp_speedup[-1]),
+                    textcoords="offset points", xytext=(-140, -40), fontsize=8)
     ax.set_xscale("log", base=2)
     ax.set_xticks(WORKERS, labels=[str(w) for w in WORKERS])
     ax.set_xlabel("Workers / MPI ranks")
@@ -72,7 +82,7 @@ def main():
     ax.set_xscale("log", base=2)
     ax.set_xticks(WORKERS, labels=[str(w) for w in WORKERS])
     ax.set_xlabel("Workers / MPI ranks")
-    ax.set_ylabel("Parallel efficiency")
+    ax.set_ylabel("Parallel efficiency per physical core")
     ax.set_ylim(0, 1.1)
     ax.set_title("Paired strong scaling: compute efficiency")
     ax.grid(True, alpha=0.3)

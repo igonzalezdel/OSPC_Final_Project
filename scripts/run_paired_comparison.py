@@ -108,12 +108,17 @@ def append_csv(path, rows):
 def main():
     args = parse_args()
 
-    if args.workers not in (1, 2, 4, 8, 16, 32):
-        raise SystemExit("workers must be one of 1, 2, 4, 8, 16, 32")
+    if args.workers not in (1, 2, 4, 8, 16, 32, 64):
+        raise SystemExit("workers must be one of 1, 2, 4, 8, 16, 32, 64")
     if args.scenarios < 1 or args.reps < 1:
         raise SystemExit("scenarios and repetitions must be positive")
 
-    expected_cpus = 2 * args.workers
+    # 1-32 workers: one physical core (2 logical CPUs) per worker.
+    # 64 workers: one logical CPU per worker, i.e. 64 logical CPUs on 32
+    # physical cores (two workers share each core through SMT). This keeps the
+    # job inside the 64-CPU per-user limit instead of asking for 128 CPUs.
+    cpus_per_worker = 1 if args.workers == 64 else 2
+    expected_cpus = cpus_per_worker * args.workers
     allocated_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", "0"))
     allocated_tasks = int(os.environ.get("SLURM_NTASKS", "0"))
 
@@ -161,7 +166,8 @@ def main():
             "--seed", str(args.seed),
             "--data", args.data,
             "--kernel", args.kernel,
-            "--pin-workers",
+            *(["--pin", "--allow-hyperthreads"] if cpus_per_worker == 1
+              else ["--pin-workers"]),
             "--csv", str(mp_csv),
         ]
 
@@ -170,8 +176,8 @@ def main():
             "--exact",
             "--overlap",
             "--ntasks", str(args.workers),
-            "--cpus-per-task", "2",
-            "--cpu-bind=cores",
+            "--cpus-per-task", str(cpus_per_worker),
+            "--cpu-bind=" + ("threads" if cpus_per_worker == 1 else "cores"),
             sys.executable, "-m", "src.mpi_simulation",
             "--data", args.data,
             "--scenarios", str(args.scenarios),

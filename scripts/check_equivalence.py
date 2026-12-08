@@ -74,6 +74,13 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 2, 4, 8, 16, 32])
     parser.add_argument("--kernel", choices=["python", "numpy"], default="python")
+    parser.add_argument("--chunks-per-worker", type=int, default=4,
+                        help="same chunk policy as the benchmark (default 4)")
+    parser.add_argument("--pin-workers", action="store_true",
+                        help="pin each worker to both logical CPUs of one physical core "
+                             "(final setting for 1-32 workers)")
+    parser.add_argument("--pin", action="store_true",
+                        help="pin each worker to one logical CPU (final setting for 64 workers)")
     parser.add_argument("--out", default=None, help="keep outputs here (default: temporary folder)")
     args = parser.parse_args(argv)
 
@@ -89,8 +96,17 @@ def main(argv=None):
         failed = False
         for workers in args.workers:
             folder = root / f"parallel_w{workers}"
-            parallel_main(common + ["--workers", str(workers), "--kernel", args.kernel,
-                                    "--out", str(folder)])
+            extra = ["--chunks-per-worker", str(args.chunks_per_worker)]
+            if args.pin_workers:
+                extra.append("--pin-workers")
+            if args.pin:
+                extra.append("--pin")
+            summary = parallel_main(common + ["--workers", str(workers), "--kernel", args.kernel,
+                                              "--out", str(folder)] + extra)
+            cpu_sets = [tuple(w["logical_cpus"]) for w in summary["worker_affinity"]]
+            print(f"      affinity: pinned={summary['pinned']}, {len(cpu_sets)} workers, "
+                  f"{len(set(cpu_sets))} distinct CPU sets, "
+                  f"CPUs per worker {sorted({len(c) for c in cpu_sets})}: {cpu_sets}")
             actual = pd.read_csv(folder / "scenarios.csv")
             problems = compare(expected, actual)
             identical = (expected.equals(actual))
