@@ -59,7 +59,8 @@ def main():
     if 64 in WORKERS:
         ax.axvline(32, color="grey", linewidth=0.8, alpha=0.6)
         ax.annotate("64 workers share\n32 physical cores (SMT)", (64, mp_speedup[-1]),
-                    textcoords="offset points", xytext=(-140, -40), fontsize=8)
+                    textcoords="data", xytext=(12, 8), fontsize=8,
+                    arrowprops={"arrowstyle": "->", "color": "grey"})
     ax.set_xscale("log", base=2)
     ax.set_xticks(WORKERS, labels=[str(w) for w in WORKERS])
     ax.set_xlabel("Workers / MPI ranks")
@@ -83,10 +84,15 @@ def main():
     ax.set_xticks(WORKERS, labels=[str(w) for w in WORKERS])
     ax.set_xlabel("Workers / MPI ranks")
     ax.set_ylabel("Parallel efficiency per physical core")
-    ax.set_ylim(0, 1.1)
+    ax.set_ylim(0, max(1.1, max(mp_efficiency + mpi_efficiency) + 0.08))
+    if 64 in WORKERS:
+        ax.annotate("> 1 at 64: SMT throughput gain,\nnot superlinear speedup",
+                    (64, mp_efficiency[-1]), textcoords="data",
+                    xytext=(10, 0.55), fontsize=8,
+                    arrowprops={"arrowstyle": "->", "color": "grey"})
     ax.set_title("Paired strong scaling: compute efficiency")
     ax.grid(True, alpha=0.3)
-    ax.legend()
+    ax.legend(loc="lower left")
     fig.tight_layout()
     fig.savefig(OUTPUT / "paired_compute_efficiency.png", dpi=200)
     plt.close(fig)

@@ -17,16 +17,16 @@ The paired campaign used the following configuration:
 | Random seed | 42 |
 | Kernel | Python |
 | Node | `haskell` |
-| Worker/rank counts | 1, 2, 4, 8, 16, 32 |
+| Worker/rank counts | 1, 2, 4, 8, 16, 32 (one physical core each); 64 (one logical CPU each, 32 physical cores) |
 | Repetitions | 5 per implementation and configuration |
-| Sequential baseline | 658.4974 seconds |
-| Code commit | `fa71080` |
+| Sequential baseline | compute 658.2329 s, elapsed 658.4974 s (job 43417, median of 5) |
+| Code commit | `fa71080` (1-32 workers), `8840ac8` (64 workers) |
 
 Each configuration ran both implementations within the same Slurm allocation. The execution order alternated between multiprocessing and MPI across repetitions to reduce systematic ordering effects.
 
 Multiprocessing workers were pinned to physical cores. MPI ranks were launched with core binding. Each worker or rank was allocated two logical CPUs, corresponding to one physical core under the cluster's SMT configuration.
 
-The complete campaign contains six configurations, 30 paired repetitions and 60 implementation runs.
+The complete campaign contains seven configurations, 35 paired repetitions and 70 implementation runs. The 64-worker configuration (job 43865, 8 Dec 2026) used 64 logical CPUs on 32 physical cores: each multiprocessing worker was pinned to one logical CPU (`--pin`) and each MPI rank was bound to one hardware thread (`srun --cpu-bind=threads`), so two workers share every physical core. Before the benchmark, MPI with 64 ranks was checked against the sequential program on 500 scenarios (job 43864, bit-identical, `validation/mpi_equivalence_64ranks_43864.out`); the 64-worker pool was checked in job 42437 (`ht64_equiv_42437.out`).
 
 ## 3. Measurement methodology
 
@@ -36,17 +36,17 @@ Three timing measurements are distinguished.
 - **Internal elapsed time:** the elapsed time reported by each implementation. Multiprocessing includes pool startup, whereas the MPI internal timer excludes the external `srun` launcher startup.
 - **External wall time:** the time measured around the complete subprocess execution. For MPI, this includes `srun` launcher overhead.
 
-Speedup and parallel efficiency are calculated against the independent sequential baseline:
+Speedup and parallel efficiency are calculated against the independent sequential baseline, comparing like with like: parallel compute times against the sequential compute median (658.2329 s) and parallel elapsed times against the sequential elapsed median (658.4974 s):
 
 \[
 S(p) = \frac{T_{\mathrm{sequential}}}{T_{\mathrm{parallel}}(p)}
 \]
 
 \[
-E(p) = \frac{S(p)}{p}
+E(p) = \frac{S(p)}{\min(p, 32)}
 \]
 
-The speedup and efficiency figures in this report use the median compute time for each configuration. They are not calculated against the one-worker parallel result.
+The speedup and efficiency figures in this report use the median compute time for each configuration. They are not calculated against the one-worker parallel result. Efficiency is per physical core: for 64 workers it divides by the 32 physical cores used, so values above 1 show the throughput gained from SMT, not superlinear scaling per worker.
 
 ## 4. Results
 
@@ -54,12 +54,13 @@ The speedup and efficiency figures in this report use the median compute time fo
 
 | Workers / ranks | MP speedup | MPI speedup | MP efficiency | MPI efficiency |
 |---:|---:|---:|---:|---:|
-| 1 | 0.9952× | 0.9920× | 99.52% | 99.20% |
-| 2 | 1.9806× | 1.9829× | 99.03% | 99.15% |
-| 4 | 3.9353× | 3.8469× | 98.38% | 96.17% |
-| 8 | 7.8190× | 7.7960× | 97.74% | 97.45% |
-| 16 | 15.5270× | 15.3170× | 97.04% | 95.73% |
-| 32 | 30.2263× | 30.2163× | 94.46% | 94.43% |
+| 1 | 0.9948× | 0.9917× | 99.48% | 99.17% |
+| 2 | 1.9798× | 1.9821× | 98.99% | 99.11% |
+| 4 | 3.9337× | 3.8454× | 98.34% | 96.13% |
+| 8 | 7.8158× | 7.7929× | 97.70% | 97.41% |
+| 16 | 15.5208× | 15.3109× | 97.01% | 95.69% |
+| 32 | 30.2141× | 30.2041× | 94.42% | 94.39% |
+| 64 | 37.0506× | 36.5933× | 115.78% | 114.35% |
 
 ![Compute speedup comparison](plots/paired_compute_speedup.png)
 
@@ -73,6 +74,14 @@ At 32 workers/ranks, the median compute times are approximately 21.79 seconds fo
 
 The results indicate that both approaches scale effectively for this workload up to 32 workers/ranks.
 
+### 4.1a 64 workers on 32 physical cores (SMT)
+
+With 64 workers, two workers share each physical core. Median compute time fell from 21.79 s to 17.77 s for multiprocessing (1.23× faster than 32 workers) and from 21.79 s to 17.99 s for MPI (1.21×). Speedup against the sequential compute baseline rose to 37.1× and 36.6×.
+
+This is a throughput gain from simultaneous multithreading (SMT), not a doubling of resources: each worker runs slower when it shares a core (Experiment E measured the same effect for unpinned workers that ended up sharing cores), but the two hardware threads together complete about 23% more work than one thread alone. Per physical core the efficiency is 116% (multiprocessing) and 114% (MPI); per worker it is 58% and 57%.
+
+Overheads also grow. Pool start-up doubled from 1.47 s to 2.83 s, so the multiprocessing elapsed-time speedup (31.8×) is lower than its compute speedup. The 1-minute node load before the 64-worker runs was 46-86, against at most 31 in all 1-32-worker jobs, so the 64-worker gain may be underestimated.
+
 ### 4.2 Internal elapsed time
 
 | Workers / ranks | MP elapsed median (s) | MPI elapsed median (s) |
@@ -83,6 +92,7 @@ The results indicate that both approaches scale effectively for this workload up
 | 8 | 84.7504 | 84.6556 |
 | 16 | 43.2991 | 43.1746 |
 | 32 | 23.3971 | 21.9840 |
+| 64 | 20.7341 | 18.2048 |
 
 These values include implementation-specific overheads, but their timing boundaries are not identical. In particular, MPI's internal elapsed time excludes `srun` launcher startup, while multiprocessing's elapsed time includes pool startup.
 
@@ -98,6 +108,7 @@ At 32 workers/ranks, MPI has a lower internal elapsed median, although its compu
 | 8 | 84.8950 | 89.2113 |
 | 16 | 43.4905 | 49.7763 |
 | 32 | 23.5366 | 33.9334 |
+| 64 | 20.8633 | 34.7897 |
 
 ![External wall-time comparison](plots/paired_external_wall_time.png)
 
@@ -117,6 +128,7 @@ The median MPI communication times recorded by the campaign are very small:
 | 8 | 0.0043 | 3.11% |
 | 16 | 0.0048 | 4.67% |
 | 32 | 0.0066 | 6.47% |
+| 64 | 0.0079 | 7.17% |
 
 Communication time remains below 0.008 seconds in all configurations. The measured rank imbalance increases with rank count, reaching a median of 6.47% at 32 ranks.
 
@@ -130,7 +142,7 @@ This means that some timing variation may reflect external system activity rathe
 
 The external wall-time comparison also has an important limitation: MPI includes `srun` launcher startup, whereas the multiprocessing measurement does not include an equivalent launcher.
 
-A 64-worker configuration using 64 logical CPUs was considered but not executed. Unlike the configurations tested here, it would place two workers on the two SMT threads of each physical core. Given the shared HPC environment and the risk of increasing CPU contention for other users, we limited the controlled comparison to 32 workers/ranks. Consequently, no conclusions about performance beyond 32 workers/ranks are drawn.
+The 64-worker configuration was run in a separate job (43865) on a later day, with a different commit (`8840ac8`: the simulation code is unchanged, only the benchmark scripts gained 64-worker support) and a higher node load (46-86). Its multiprocessing/MPI comparison is paired within that job, but its comparison with the 1-32-worker jobs is less controlled than the comparisons among those jobs.
 
 Finally, the experiment covers one dataset, one scenario count, one random seed and the Python kernel. The results should not be generalized to all workloads or to the NumPy implementation.
 
@@ -138,7 +150,7 @@ Finally, the experiment covers one dataset, one scenario count, one random seed 
 
 The paired campaign shows that MPI and Python multiprocessing achieve very similar compute performance for the tested railway simulation.
 
-Both approaches scale nearly linearly up to 32 workers/ranks, retaining approximately 94% compute efficiency at the highest configuration.
+Both approaches scale nearly linearly up to 32 workers/ranks, retaining approximately 94% compute efficiency. Running 64 workers on the same 32 physical cores adds about 23% throughput through SMT (compute speedup 37.1× multiprocessing, 36.6× MPI), at the cost of higher start-up overhead.
 
 MPI communication time is negligible compared with the total computation time in these experiments. The measured rank imbalance increases at higher rank counts but remains compatible with strong overall scaling.
 
@@ -156,8 +168,12 @@ The campaign can be inspected using the following files:
 - `scripts/plot_paired_comparison.py`: generates the three comparison plots.
 - `docs/timings/paired_campaign_summary.csv`: consolidated configuration-level results.
 - `docs/timings/paired_campaign_repetitions.csv`: repetition-level results.
+- `docs/timings/paired_raw/`: the original per-job timing CSVs (multiprocessing, MPI and external wall time) for all seven jobs.
+- `docs/validation/paired_logs/`: the Slurm output and error logs of the seven jobs.
 
-The original per-job timing CSV files are retained under `results/timings/` on the cluster. The consolidated CSV files in `docs/timings/` are the tracked copies used by this report.
+To rebuild the summary and plots from a fresh clone: `python scripts/analyze_paired_comparison.py`, then `python scripts/plot_paired_comparison.py` (needs matplotlib; on the cluster `module load matplotlib/3.8.2-gfbf-2023b`).
+
+The original per-job timing CSV files are archived in `docs/timings/paired_raw/`; the consolidated CSV files in `docs/timings/` are generated from them.
 
 ## AI Use and Acknowledgement
 
