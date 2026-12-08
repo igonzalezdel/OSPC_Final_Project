@@ -74,8 +74,16 @@ check python scripts/estimate_serial_fraction.py
 if [ -d docs/timings/paired_raw ]; then
     check python scripts/analyze_paired_comparison.py docs/timings/paired_raw
 fi
+# Delete the archived figures first, so that the checks below only pass if the
+# scripts really rebuild them.
+rm -f docs/plots/paired_compute_speedup.png docs/plots/paired_compute_efficiency.png docs/plots/paired_external_wall_time.png
 check python scripts/plot_paired_comparison.py
 check test -s docs/plots/paired_compute_speedup.png
+check test -s docs/plots/paired_compute_efficiency.png
+check test -s docs/plots/paired_external_wall_time.png
+# The rebuilt tables must equal the committed ones (the PNG files may differ
+# slightly between matplotlib versions, so they are not compared byte by byte).
+check git diff --quiet -- docs/timings/paired_campaign_summary.csv docs/timings/paired_campaign_repetitions.csv
 
 step "Unit tests"
 check python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation
