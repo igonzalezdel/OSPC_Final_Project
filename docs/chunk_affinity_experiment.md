@@ -10,7 +10,7 @@
 | Commit | `86ceb65` (branch `antoni-chunk-experiment`) |
 | Workload | 100,000 scenarios, seed 42, Python kernel |
 | Workers | 8, 16, 32 (one Slurm job each: 42386, 42387, 42388) |
-| CPUs requested | 2 x workers (Slurm counts both hyperthreads of a core), so every worker can have a physical core |
+| CPUs requested | 2 x workers. `haskell` has SMT, so each physical core appears as 2 logical CPUs and Slurm allocates logical CPUs; 2 per worker gives every worker a whole physical core |
 | Chunks per worker | 1, 4 (current default), 16, 64 |
 | Pinning | off: Linux places the workers; on: worker `i` is pinned with `os.sched_setaffinity` to one logical CPU on its own physical core |
 | Repetitions | 5 per configuration, interleaved: each repetition runs all 8 configurations in turn, so changes in node load hit every configuration alike |
@@ -18,7 +18,7 @@
 
 Every one of the 120 runs gave the same result checksums (`lost_trips = 3517871057`, `extra_delay_min = 115399336595.0`), so pinning and chunk size do not change the results.
 
-What was recorded (per run in `docs/timings/chunk_experiment/runs.csv`; the per-chunk file, 47,600 rows and 3.4 MB, stays on the cluster in `~pc39/OSPC_Final_Project/results/chunk_experiment/chunks.csv`):
+What was recorded (per run in `docs/timings/chunk_experiment/runs.csv`, per chunk in `docs/timings/chunk_experiment/chunks.csv.gz`, archived on 8 Dec 2026, see Section 7):
 
 - `compute_s`: time from submitting the first chunk to collecting the last one (pool start-up excluded, reported separately).
 - `busy_mean_s`: mean time a worker spends inside chunks. `compute_s - busy_mean_s` is the mean idle time per worker.
@@ -84,6 +84,39 @@ Relative to the 8-worker run of the same configuration, pinned 64-chunk runs sca
 
 Use 64 chunks per worker and pinned workers (`--chunks-per-worker 64 --pin`) for the final multiprocessing strong-scaling sweep, and run it with the MPI sweep in the same conditions, as planned in the experiment matrix.
 
+## 5a. Policy actually used in the final benchmarks
+
+The recommendation above was **not** applied in full. The final paired
+MPI/multiprocessing campaign (commit `fa71080`, jobs 43421, 43460, 43482, 43488, 43499 and 43517,
+[paired_mpi_multiprocessing_results.md](paired_mpi_multiprocessing_results.md))
+ran the pool with:
+
+- **pinning: yes**, but at core level (`--pin-workers`): each worker is bound to
+  both logical CPUs of its own physical core, matching `srun --cpu-bind=cores`
+  for the MPI ranks. Experiment E used `--pin` (one logical CPU per worker).
+  Both settings prevent the problem Experiment E found, two workers sharing one
+  physical core;
+- **chunks per worker: 4** (the `src/parallel.py` default), because
+  `scripts/run_benchmark.py` does not pass `--chunks-per-worker`.
+
+Why we kept 4 chunks instead of re-running the campaign with 64:
+
+| Workers | Pinned, 4 chunks (s) | Pinned, 64 chunks (s) | Gain from 64 chunks | Gain from pinning (4 chunks) |
+|---:|---:|---:|---:|---:|
+| 8 | 85.89 | 82.08 | 4.4% | 1.22x |
+| 16 | 44.02 | 42.08 | 4.4% | 1.38x |
+| 32 | 25.18 | 23.98 | 4.8% | 1.22x |
+
+(Medians from `timings/chunk_experiment/summary.csv`.) Once workers are
+pinned, chunk size changes compute time by less than 5%, while pinning itself
+changes it by 22-38%. With pinning and 4 chunks, the paired campaign reached
+94.4% compute efficiency at 32 workers, the same as MPI with static blocks
+(94.4%). We therefore kept the 1-32-worker results and used the same 4-chunk,
+pinned policy for the 64-worker run, so all points of the curve use one policy.
+The remaining gain of up to about 5% from 64 chunks is a limitation of the
+final results, not a correctness issue: chunk size does not change the scenario
+results (identical checksums in all 120 runs, Section 1).
+
 ## 6. Reproduce
 
 ```bash
@@ -98,3 +131,21 @@ python scripts/analyze_chunk_experiment.py
 # or, from the archived copies
 python scripts/analyze_chunk_experiment.py --runs docs/timings/chunk_experiment/runs.csv --out docs/timings/chunk_experiment
 ```
+
+## 7. Final-configuration evidence and per-chunk records (added 8 December 2026)
+
+### Correctness of the final configuration
+
+The pool settings used for 1 to 32 workers in the final campaign (`--pin-workers`, 4 chunks per worker, Python kernel) were checked against sequential Python on 500 scenarios, including the recorded worker affinity: [validation/final_pool_config_check.md](validation/final_pool_config_check.md) (jobs 43856 and 43857, all bit-identical, exit code 0).
+
+### Per-chunk records
+
+`docs/timings/chunk_experiment/chunks.csv.gz` holds all 47,600 chunk records of jobs 42386 to 42388 (gzip of the 3.4 MB `chunks.csv`), copied from the cluster account on 8 December 2026. One row per chunk, with columns `slurm_job_id`, `workers`, `chunks_per_worker`, `pinned`, `repetition`, `pid`, `worker_index`, `chunk_start`, `n_scenarios`, `start_s`, `end_s`, `duration_s`, `cpu_start`, `cpu_end`, `affinity_size`. `start_s` and `end_s` are `time.monotonic()` values, comparable across the workers of one run; `cpu_start` and `cpu_end` are the logical CPU the worker was on at the start and end of the chunk.
+
+```bash
+gunzip -k docs/timings/chunk_experiment/chunks.csv.gz
+```
+
+### AI use
+
+Sections 5a and 7 were drafted with assistance from Claude (Anthropic). The numbers were taken from `docs/timings/chunk_experiment/summary.csv`, `docs/paired_mpi_multiprocessing_results.md` and the Slurm logs, and checked against them.
