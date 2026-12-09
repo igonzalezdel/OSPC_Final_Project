@@ -1,0 +1,7 @@
+implementation,metric,sequential_baseline_s,fitted_serial_fraction,standard_error,max_speedup_1_over_f,predicted_speedup_64,measured_speedup_64_smt,startup_intercept_s,startup_per_worker_s,predicted_startup_64_s,measured_startup_64_s
+multiprocessing,compute,658.2329,0.001922,4.7e-05,520.347693,57.08817,37.050563,,,,
+multiprocessing,elapsed,658.4974,0.004352,0.00011,229.794751,50.229261,31.75915,,,,
+MPI,compute,658.2329,0.001992,0.00014,501.911463,56.862598,36.593297,,,,
+MPI,elapsed,658.4974,0.002279,0.00014,438.876009,55.966143,36.171636,,,,
+multiprocessing,pool_startup_linear_fit,,,,,,,0.053072,0.044192,2.881331,2.8303
+"multiprocessing, NumPy kernel",elapsed vs NumPy pool(1),33.2485,0.059082,0.002416,16.925687,13.553139,,,,,
