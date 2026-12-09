@@ -406,6 +406,10 @@ With about 3,125 scenarios per worker (1 worker = 3,125 scenarios, 32 workers = 
 
 Without pinning, the operating system sometimes placed two workers on the same physical core, which slowed both. Pinning each worker to its own core made compute 1.22–1.38x faster at 8–32 workers, while changing the chunk size from 4 to 64 chunks per worker changed it by less than 5%. The final benchmarks therefore pin workers and keep 4 chunks per worker. See [docs/chunk_affinity_experiment.md](docs/chunk_affinity_experiment.md).
 
+### Which connections matter most
+
+Closing each of the 63 connections on its own, 40 cut part of the network. The two approaches to Madrid-Atocha (from Asamblea de Madrid-Entrevías and from Embajadores) are the most critical: each closure cuts about 16% of the 853,902 daily trips. In the central section closures rarely cut stations but cause long detours, led by Nuevos Ministerios – Chamartín (about 100,000 extra passenger-hours per day). See [docs/link_criticality.md](docs/link_criticality.md); reproduce with `python scripts/link_criticality.py --scenarios 110000 --out docs/link_criticality` (about 1 minute).
+
 ### How to reproduce the final benchmarks
 
 From the repository root on the cluster. Run one job at a time from an account (see Troubleshooting):
