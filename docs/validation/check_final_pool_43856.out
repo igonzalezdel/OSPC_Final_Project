@@ -1,0 +1,22 @@
+node: haskell   job: 43856   cpus: 32   scenarios: 500   workers: 1 2 4 8 16
+commit: a5cf4c7   seed: 42   kernel: python   chunks/worker: 4   pinning: --pin-workers
+date (UTC): 2026-12-08T13:38:50Z   node load: 11.07
+500 scenarios, 60 stations: input 0.003 s, compute 2.964 s, output 0.001 s -> /tmp/tmpoff40hq1/sequential/
+sequential: 3.0 s
+500 scenarios, 1 workers (python): startup 0.23 s, compute 2.94 s, total 3.18 s -> /tmp/tmpoff40hq1/parallel_w1/
+      workers=1 affinity: 37+293
+PASS  workers=1  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+500 scenarios, 2 workers (python): startup 0.44 s, compute 1.49 s, total 1.94 s -> /tmp/tmpoff40hq1/parallel_w2/
+      workers=2 affinity: 37+293 38+294
+PASS  workers=2  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+500 scenarios, 4 workers (python): startup 0.87 s, compute 0.75 s, total 1.63 s -> /tmp/tmpoff40hq1/parallel_w4/
+      workers=4 affinity: 37+293 38+294 39+295 40+296
+PASS  workers=4  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+500 scenarios, 8 workers (python): startup 1.74 s, compute 0.39 s, total 2.14 s -> /tmp/tmpoff40hq1/parallel_w8/
+      workers=8 affinity: 37+293 38+294 39+295 40+296 41+297 42+298 43+299 44+300
+PASS  workers=8  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+500 scenarios, 16 workers (python): startup 3.47 s, compute 0.21 s, total 3.69 s -> /tmp/tmpoff40hq1/parallel_w16/
+      workers=16 affinity: 37+293 38+294 39+295 40+296 41+297 42+298 43+299 44+300 45+301 46+302 47+303 48+304 49+305 50+306 51+307 52+308
+PASS  workers=16  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+RESULT: all worker counts match the sequential run
+exit code: 0
