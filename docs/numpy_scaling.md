@@ -76,23 +76,25 @@ Two things limit the scaling:
 
 ## 5. Comparison with pure sequential Python
 
-The pure sequential Python program (`src/simulation.py`) has been measured at 110,000 scenarios nine times on `haskell`: 631.7 s (pilot, job 42251) and 659.5-779.0 s (job 42756, median 672.4 s). These runs are documented in `validation/sequential_baseline_110000.md` and were taken on 4-5 Dec, partly under high node load, so they do not have the same conditions as the NumPy sweep.
+The final sequential baseline is job 43417 on `haskell` (night of 6-7 Dec 2026, commit `9e6ff7e`, five runs of 110,000 scenarios, node load 7.6-15.3): median elapsed time 658.50 s (range 654.75-693.46 s) and median compute time 658.23 s ([validation/sequential_workload_validation_43417.md](validation/sequential_workload_validation_43417.md), [timings/final_sequential_validation.csv](timings/final_sequential_validation.csv)). It is the same baseline used for the multiprocessing and MPI comparison ([paired_mpi_multiprocessing_results.md](paired_mpi_multiprocessing_results.md)). Speedups compare like with like: elapsed with elapsed, compute with compute.
 
-| Configuration | Median (s) | Speedup vs 660 s | Range vs 632-779 s |
-|---|---|---|---|
-| Sequential Python | ~660 | 1x | |
-| NumPy, 1 worker | 33.25 | 20x | 19-23x |
-| NumPy, 32 workers | 3.02 | 219x | 209-258x |
+| Configuration | Elapsed median (s) | Speedup (elapsed) | Compute median (s) | Speedup (compute) |
+|---|---:|---:|---:|---:|
+| Sequential Python (job 43417) | 658.50 | 1x | 658.23 | 1x |
+| NumPy, 1 worker | 33.25 | 19.8x | 33.02 | 19.9x |
+| NumPy, 32 workers | 3.02 | 218x | 1.51 | 435x |
 
-The 660 s reference is the median of the three runs of job 42756 taken before the restart (node load 5-14). When the team's final sequential baseline is available, these speedups should be recalculated with it.
+(NumPy medians from `timings/final_numpy_scaling_v2.csv`.)
 
 - **Vectorization alone** gives about 20x: one NumPy worker against the sequential Python program.
-- **Vectorization plus 32 workers** gives about 219x: from about 11 minutes to 3 seconds.
+- **Vectorization plus 32 workers** gives about 218x in elapsed time, from about 11 minutes to 3 seconds. The compute-only speedup (435x) is about twice as large because, at 32 workers, pool start-up (1.35 s) is as long as the computation itself (section 4).
+
+Earlier sequential measurements (pilot job 42251: 631.7 s; job 42756: 659.5-779.0 s, median 672.4 s, partly under high node load) are documented in [validation/sequential_baseline_110000.md](validation/sequential_baseline_110000.md). An earlier version of this section used a provisional 660 s reference from job 42756; the conclusions are unchanged.
 
 ## Limitations
 
 - **The 1-worker NumPy run is a pool-based proxy, not a pure serial NumPy program.** It runs through the multiprocessing driver, so it includes pool startup (0.10 s) and passing results between processes. Given that startup is 0.3% of its runtime, the 20x figure is a fair estimate of the vectorization benefit.
-- **The sequential baseline was not measured in the same session as the NumPy sweep** (see section 5).
+- **The sequential baseline was measured in a separate job a few hours after the NumPy sweep** (NumPy jobs 43173-43178 on 6 Dec, sequential job 43417 on the night of 6-7 Dec), both on `haskell` at a low node load (7.5-15), see section 5.
 - **Spread is 12-14% at 8 and 16 workers**, even with a low node load.
 - **The repeated-header problem** in the shared timing CSV (section 2) can come back whenever several jobs start at the same time and write to one file.
 
