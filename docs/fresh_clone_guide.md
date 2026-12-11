@@ -76,4 +76,4 @@ All tests pass. One test is skipped when `mpi4py` or `mpirun` is not available.
 | What | Where | Result |
 |---|---|---|
 | Sequential and multiprocessing (2 workers) runs, and unit tests, in a fresh clone | Linux machine outside the cluster, commit `a5cf4c7` | Identical `scenarios.csv`; 52 unit tests pass (1 skipped) |
-| Full check with `srun` and the cluster modules | HPC cluster | Fill in: job ID, node, commit, date |
+| Full check with `srun` and the cluster modules | HPC cluster | PASSED: job 44723, node fortran, commit 8fe9fb5, 2026-12-11 ([log](validation/fresh_clone_44723.out)) |

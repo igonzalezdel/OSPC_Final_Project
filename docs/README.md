@@ -26,9 +26,22 @@ These documents explain how performance experiments are executed on the Universi
 | [Baseline Profiling](profiling/profiling.md) | Presents the sequential baseline, profiling measurements, and rationale for the selected experiment size. |
 | [Raw Timing Data](timings/README.md) | Provides access to the HPC timing datasets used for performance comparisons. |
 
-### Strong-Scaling Results
+### Final Results (December 2026)
 
-The initial strong-scaling experiment uses a fixed workload of 100,000 simulation scenarios, with five repetitions per configuration and worker counts of 1, 2, 4, 8, 16, and 32.
+| Document | Description |
+|---|---|
+| [Paired MPI and multiprocessing comparison](paired_mpi_multiprocessing_results.md) | Final strong scaling, 1–64 workers, 110,000 scenarios: both implementations in the same Slurm job. |
+| [Amdahl, Karp–Flatt and overhead analysis](amdahl_analysis.md) | Fitted serial fractions, per-worker serial fraction, start-up overhead model, resource cost and 64-worker interpretation. |
+| [NumPy vectorization](numpy_scaling.md) | NumPy kernel against Python, 1–32 workers, compared with the final sequential baseline. |
+| [Weak scaling](weak_scaling.md) | Unpinned (30 Nov) and pinned (9 Dec) campaigns, 3,125 scenarios per worker. |
+| [Chunk size and CPU affinity (Experiment E)](chunk_affinity_experiment.md) | Why workers are pinned and why the final runs keep 4 chunks per worker. |
+| [Which connections matter most](link_criticality.md) | Ranking of the 63 connections by passenger impact (single closures and Monte Carlo attribution). |
+| [Final pool configuration check](validation/final_pool_config_check.md) | Equivalence check with the final pool settings, and the 64-worker start-up issue. |
+| [Fresh-clone check](fresh_clone_guide.md) | How to verify the whole pipeline from a new clone, and the recorded results. |
+
+### Strong-Scaling Results (preliminary, 17 Nov checkpoint)
+
+The initial strong-scaling experiment (before CPU pinning; superseded by the paired comparison above) uses a fixed workload of 100,000 simulation scenarios, with five repetitions per configuration and worker counts of 1, 2, 4, 8, 16, and 32.
 
 The measurements were collected on the same HPC node (`haskell`).
 
@@ -48,6 +61,7 @@ The weak-scaling experiment keeps about 3,125 scenarios per worker while increas
 - [Weak-scaling results and interpretation](weak_scaling.md)
 - [Weak-scaling plot](plots/weak_scaling_elapsed_s.png) — elapsed time against workers with the constant ideal line, and weak-scaling efficiency.
 - [Raw weak-scaling measurements](timings/weak_scaling_haskell.csv)
+- [Pinned weak-scaling measurements](timings/weak_scaling_pinned_haskell.csv) and [plot](plots/weak_pinned/weak_scaling_elapsed_s.png) (9 Dec)
 - [Weak-scaling plotting script](../scripts/plot_weak_scaling.py)
 
 ## 3. Validation and Reproducibility

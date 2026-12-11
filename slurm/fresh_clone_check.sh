@@ -18,7 +18,7 @@
 #SBATCH --ntasks=2
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8G
-#SBATCH --time=00:15:00
+#SBATCH --time=00:25:00
 #SBATCH --output=logs/fresh_clone_%j.out
 #SBATCH --error=logs/fresh_clone_%j.err
 
@@ -84,6 +84,21 @@ check test -s docs/plots/paired_external_wall_time.png
 # The rebuilt tables must equal the committed ones (the PNG files may differ
 # slightly between matplotlib versions, so they are not compared byte by byte).
 check git diff --quiet -- docs/timings/paired_campaign_summary.csv docs/timings/paired_campaign_repetitions.csv
+
+step "Amdahl, Karp-Flatt and overhead analysis (docs/amdahl_analysis.md)"
+check python scripts/analyze_amdahl.py
+check git diff --quiet -- docs/timings/amdahl_summary.csv docs/timings/amdahl_fits.csv docs/timings/amdahl_crosscheck.csv docs/timings/amdahl_numpy_weak.csv
+check test -s docs/plots/amdahl_speedup_fit.png
+check test -s docs/plots/amdahl_overhead.png
+check test -s docs/plots/amdahl_karp_flatt.png
+
+step "Weak scaling with pinned workers (docs/weak_scaling.md, Section 7)"
+check python scripts/plot_weak_scaling.py docs/timings/weak_scaling_pinned_haskell.csv --out-dir results/fc_plots/weak_pinned
+check diff -q results/fc_plots/weak_pinned/weak_scaling_elapsed_s.csv docs/plots/weak_pinned/weak_scaling_elapsed_s.csv
+
+step "Connection ranking, 110,000 scenarios (docs/link_criticality.md, about 1-2 minutes)"
+check python scripts/link_criticality.py --scenarios 110000 --out results/fc_links
+check diff -q results/fc_links/link_criticality.csv docs/link_criticality/link_criticality.csv
 
 step "Unit tests"
 check python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation
