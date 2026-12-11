@@ -39,3 +39,7 @@ So the 64-worker configuration gives the same scenario results as the sequential
 - Workers are not pinned to individual logical CPUs; that belongs to the CPU-affinity task.
 
 A first attempt at the correctness job (42416) failed before running Python because `sbatch --wrap` runs `sh`, which cannot load the module. Wrapping the command in `bash -c` fixed it.
+
+## AI use
+
+I wrote this report with support from Claude (Anthropic), which helped with the script changes for 64 workers and drafted the text. I ran the smoke and correctness jobs on the cluster, and the results were copied from their Slurm logs and checked against them.
