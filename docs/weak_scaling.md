@@ -1,6 +1,6 @@
 # Weak Scaling: Python Multiprocessing
 
-**Experiment C of [experiment_matrix_nov30.md](experiment_matrix_nov30.md).** With about 3,125 scenarios per worker, the run time stays flat from 1 to 2 workers, rises by about 24% at 4 workers, and then stays almost flat up to 32 workers (25.06 s, against 18.92 s with 1 worker). Weak-scaling efficiency is 1.00 at 2 workers, 0.81 at 4 and 0.75 at 32.
+**Experiment C of [experiment_matrix_nov30.md](experiment_matrix_nov30.md).** Two weak-scaling campaigns were conducted with 3,125 scenarios per worker. The initial unpinned campaign (30 November) achieved 75.5% efficiency at 32 workers. The subsequent pinned campaign (9 December) achieved 91.9%, supporting the importance of CPU affinity for parallel performance. Both campaigns are retained for comparison.
 
 ## 1. What weak scaling measures
 
@@ -104,15 +104,71 @@ python scripts/plot_weak_scaling.py docs/timings/weak_scaling_haskell.csv --out-
 
 It refuses to mix rows from different nodes, seeds, kernels, code versions or scenarios-per-worker, and marks the plot PRELIMINARY if a configuration has fewer than 5 repetitions or a row was not run through Slurm. `--metric compute_s` plots the computation phase only.
 
+## 7. Follow-up experiment: weak scaling with CPU pinning
+
+Following the findings of Experiment E, we repeated the weak-scaling experiment on 9 December 2026 with workers pinned to physical cores. The aim was to investigate whether CPU affinity could explain the efficiency loss observed in the original experiment.
+
+### Experimental setup
+
+| Parameter | Value |
+|---|---|
+| Implementation | Python multiprocessing |
+| Workers | 1, 2, 4, 8, 16, 32 |
+| Work per worker | 3,125 scenarios on average |
+| Repetitions | 5 per configuration |
+| Dataset and seed | Madrid Cercanías, 60 stations; seed 42 |
+| Node | `haskell` |
+| Code version | `e363f47` |
+| Slurm jobs | 44150–44155 |
+| CPU allocation | 2 logical CPUs per worker |
+| CPU pinning | `--pin-workers` |
+| Raw data | [weak_scaling_pinned_haskell.csv](timings/weak_scaling_pinned_haskell.csv) |
+
+### Results
+
+![Weak scaling with pinned workers](plots/weak_pinned/weak_scaling_elapsed_s.png)
+
+Medians of five repetitions:
+
+| Workers | Scenarios | Elapsed (s) | Min–max (s) | Spread | Efficiency |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 3,125 | 19.93 | 19.17–20.03 | 4.31% | 100.00% |
+| 2 | 6,250 | 19.94 | 19.25–20.80 | 7.75% | 99.96% |
+| 4 | 12,500 | 19.71 | 19.64–19.82 | 0.88% | 101.10% |
+| 8 | 25,000 | 20.00 | 19.87–20.26 | 1.94% | 99.62% |
+| 16 | 50,000 | 20.37 | 20.32–20.85 | 2.62% | 97.82% |
+| 32 | 100,000 | 21.68 | 21.20–22.77 | 7.27% | 91.93% |
+
+### Comparison and interpretation
+
+With pinned workers, elapsed time remains close to 20 seconds up to 8 workers. At 32 workers, weak-scaling efficiency increases from 75.5% in the original experiment to 91.9%, an improvement of approximately 16.4 percentage points.
+
+The drop in efficiency between 2 and 4 workers observed in the original experiment is no longer present. This supports the findings of Experiment E, where workers sharing physical cores were identified as an important source of performance loss.
+
+Pool startup still increases with the number of workers, from 0.13 s with one worker to 1.52 s with 32 workers. Even with pinning, creating and initializing additional processes introduces overhead.
+
+The efficiency of 101.1% at four workers results from a slightly lower median runtime than with one worker (19.71 s compared with 19.93 s). Given the small difference, this should not be interpreted as evidence of superlinear scaling.
+
+Both campaigns use the same dataset, seed, workload per worker and number of repetitions. However, they were conducted on different days, with different code versions and node loads. The comparison therefore supports the importance of CPU affinity, but we cannot attribute the entire improvement to pinning alone.
+
+### Reproducing the plot and table
+
+The following command regenerates the pinned weak-scaling plot and summary table from the archived timing CSV without rerunning the simulations:
+
+```bash
+python scripts/plot_weak_scaling.py docs/timings/weak_scaling_pinned_haskell.csv --out-dir docs/plots/weak_pinned
+```
+
+We retain both campaigns to document how weak-scaling performance evolved after introducing CPU pinning.
+
 ## AI USE AND REFERENCES
+We used Claude (Anthropic, https://claude.ai) and ChatGPT (OpenAI, https://chatgpt.com) as supporting tools throughout the weak-scaling experiments and their documentation.
 
-The initial draft of this document and of `scripts/plot_weak_scaling.py` was developed with assistance from Claude (Anthropic, https://claude.ai).
+Claude assisted us in planning the experiments, preparing Slurm commands and developing the plotting script. Both tools helped us review the experimental results, check calculations, interpret performance patterns and improve the clarity of the documentation.
 
-I used Claude to understand the weak-scaling plan in the experiment matrix, prepare the Slurm commands, write the plot script, calculate the medians, efficiencies and time breakdown from the timing CSV, and improve and correct the wording of the documentation. I also used Claude to help with the structure and layout of the documentation and to clean it up.
+Prompts included requests for guidance on experimental design within the HPC resource limits, verification of timing and efficiency calculations, comparison of pinned and unpinned configurations, and feedback on our interpretation of the results.
 
-I ran the smoke test and the six weak-scaling jobs on the cluster myself (Slurm jobs 41001–41007), validated the CSV with `scripts/validate_timings.py`, and checked the tables against the raw rows.
-
-Prompts included requests to read `docs/experiment_matrix_nov30.md` and the Notion task, plan the weak-scaling jobs within the cluster limits, plot elapsed time against workers with a constant ideal line, and separate measured overhead from untested explanations.
+We ran the experiments ourselves on the HPC cluster (Slurm jobs 41001–41007 and 44150–44155). The reported measurements come from the committed timing CSV files, which form the basis of our analysis and conclusions.
 
 **References**
 
@@ -121,3 +177,4 @@ Prompts included requests to read `docs/experiment_matrix_nov30.md` and the Noti
 - [Benchmarking](benchmarking.md)
 - [Timing CSV schema](timing_schema.md)
 - [Strong-scaling interpretation](scaling_interpretation.md)
+- [Experiment E: Chunk size and CPU affinity](chunk_affinity_experiment.md)
