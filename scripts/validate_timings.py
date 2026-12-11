@@ -5,6 +5,9 @@ Check a timing CSV written by scripts/run_benchmark.py and print a summary
 Usage:
     python scripts/validate_timings.py results/timings/strong_scaling.csv --min-reps 5
 """
+# AI USE: written with support from Claude (Anthropic), which helped with the
+# CSV checks and the per-configuration summary. I reviewed it and ran it on
+# the timing CSVs from our cluster sweeps.
 
 import argparse
 import csv
