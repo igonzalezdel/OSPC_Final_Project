@@ -114,3 +114,7 @@ From the repository root on the cluster:
 Stop the JupyterHub server before the 32-worker job (it needs 64 CPUs, the per-user limit). When all jobs have finished, merge the six files and validate:
 
     python scripts/validate_timings.py results/timings/final_numpy_scaling_v2.csv --min-reps 5
+
+## AI use (final-baseline update)
+
+Section 5 was updated on 9 Dec to compare against the final sequential baseline (job 43417). Claude (Anthropic) helped us draft the updated text; the figures come from `timings/final_numpy_scaling_v2.csv` and `timings/final_sequential_validation.csv` and were checked against them.

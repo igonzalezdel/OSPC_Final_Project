@@ -28,6 +28,8 @@ These documents explain how performance experiments are executed on the Universi
 
 ### Final Results (December 2026)
 
+This table was added with assistance from Claude (Anthropic); the team checked every link.
+
 | Document | Description |
 |---|---|
 | [Paired MPI and multiprocessing comparison](paired_mpi_multiprocessing_results.md) | Final strong scaling, 1–64 workers, 110,000 scenarios: both implementations in the same Slurm job. |

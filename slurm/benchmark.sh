@@ -43,7 +43,9 @@ REPS=${4:?missing repetitions}
 CSV=${5:-results/timings/strong_scaling.csv}
 KERNEL=${6:-python}
 CPUS_PER_WORKER=${7:-2}
-# Optional CPU pinning of the pool workers (default: none, as in the earlier sweeps):
+# Optional CPU pinning of the pool workers (default: none, as in the earlier sweeps).
+# This option was added with assistance from Claude (Anthropic); the team tested it
+# in the pinned weak-scaling jobs 44150-44155.
 #   cores   = each worker pinned to both logical CPUs of its own physical core
 #             (--pin-workers; the final paired campaign's setting, cpus_per_worker 2)
 #   threads = each worker pinned to one logical CPU (--pin; for 64 workers on

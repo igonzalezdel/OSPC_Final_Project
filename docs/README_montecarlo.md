@@ -86,7 +86,7 @@ the `:$PYTHONPATH` part, NumPy is not found.
   the cluster (see the task "Profile the baseline and choose an experiment size").
 
 ## Use of AI
-`src/simulation.py` and `tests/test_simulation.py` were developed with
-assistance from Claude (Anthropic) for the design, the metric calculation, the
-command-line interface and the tests. The code was reviewed, run and tested on
-the cluster by the author. Details are in the header comment of each file.
+The author developed `src/simulation.py` and `tests/test_simulation.py` with
+support from Claude (Anthropic), which helped with the design, the metric
+calculation, the command-line interface and the tests. The author reviewed and
+adapted the code, and ran and tested it on the cluster. Details are in the header comment of each file.

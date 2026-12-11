@@ -1,7 +1,8 @@
 # AI USE AND REFERENCES
 #
-# The initial version of these tests was generated with ChatGPT
-# (OpenAI, https://chatgpt.com).
+# A first draft of these tests came from ChatGPT
+# (OpenAI, https://chatgpt.com); I then chose which checks to keep
+# and rewrote them for our algorithm.
 #
 # I worked with ChatGPT to understand Python testing, decide which
 # checks were useful for our algorithm, and refine the code and

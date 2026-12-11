@@ -3,8 +3,8 @@
 # The initial implementation of Floyd-Warshall was generated with
 # ChatGPT (OpenAI, https://chatgpt.com).
 #
-# I used ChatGPT throughout the development process to better
-# understand the algorithm and Python syntax, review the logic,
+# I used ChatGPT as a support tool during development, to better
+# understand the algorithm and Python syntax, review my logic,
 # and refine the implementation through several iterations.
 # I also reviewed, edited, and tested the code, particularly
 # the path reconstruction and explanatory comments.

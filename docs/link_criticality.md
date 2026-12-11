@@ -62,4 +62,4 @@ From the repository root (about 1 minute on one core; uses the NumPy kernel, who
 
 ## AI use
 
-The script and this document were written with assistance from Claude (Anthropic). The numbers were produced by the script and copied from its output; the team reviewed the method and the interpretation.
+We added this analysis to answer the proposal's question of which connections matter most. Claude (Anthropic) drafted the script and this document at our request. We reviewed the method, ran the script (it is rerun by the fresh-clone check), checked that the numbers match its output and reviewed the interpretation.

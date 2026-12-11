@@ -502,6 +502,8 @@ Generated `results/` and `logs/` directories are excluded from Git. The raw timi
 
 ## AI USE AND REFERENCES
 
+**How we used AI in this project.** We used Claude (Anthropic) and ChatGPT (OpenAI) as support tools: to explain concepts we were learning (Slurm, MPI, Amdahl's law, NumPy broadcasting), to review our code and reasoning, to help us debug, and to draft parts of the code and documentation. The team chose the dataset and the research question, made the design decisions, ran every experiment on the HPC cluster, checked every reported number against the committed timing data and logs, and decided what went into the repository and the report. AI suggestions were reviewed, adapted or discarded by us. Each file states the specific assistance it received.
+
 This README was prepared with assistance from ChatGPT (OpenAI, https://chatgpt.com).
 
 ChatGPT was used to support the organization and refinement of the documentation, clarify technical explanations, and improve the clarity and reproducibility of the instructions.
@@ -527,7 +529,7 @@ Prompts included requests to compare the README with `slurm/submit_strong_scalin
 
 **Final results update (December 2026)**
 
-The final-results sections (results at a glance, Sections 8 and 9, and the new troubleshooting rows) were drafted with assistance from Claude (Anthropic, https://claude.ai), from the committed timing CSVs and validation logs. Every number was copied from `docs/timings/paired_campaign_summary.csv`, `docs/timings/final_sequential_validation.csv`, `docs/timings/final_numpy_scaling_v2.csv` or the linked documents, and the team checked the text and links against the repository before merging.
+We wrote the final-results sections (results at a glance, Sections 8 and 9, and the new troubleshooting rows) after running the final experiments. Claude (Anthropic, https://claude.ai) helped us draft the text from our committed timing CSVs and validation logs. Every number was copied from `docs/timings/paired_campaign_summary.csv`, `docs/timings/final_sequential_validation.csv`, `docs/timings/final_numpy_scaling_v2.csv` or the linked documents, and the team checked the text and links against the repository before merging.
 
 **References**
 
