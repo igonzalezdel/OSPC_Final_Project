@@ -17,7 +17,7 @@ Use a new folder name each time, so that old results are never mixed with new on
 
 ## 2. Automatic check (recommended)
 
-The script `slurm/fresh_clone_check.sh` repeats everything in Section 3 in a temporary clone and prints PASSED or FAILED:
+The script `slurm/fresh_clone_check.sh` creates a temporary fresh clone, runs all four implementations, compares their outputs, executes the unit tests and reproduces the final analysis tables, plots and connection ranking. It prints PASSED or FAILED at the end.
 
 ```bash
 sbatch slurm/fresh_clone_check.sh
@@ -29,28 +29,31 @@ Replace `JOB_ID` with the number printed by `sbatch`. The last line of the log s
 
 ## 3. The same check by hand
 
-Load the environment (the same modules as in README Section 4, plus the MPI module):
+Load the environment (the same modules as in the automatic check):
 
 ```bash
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
 module load SciPy-bundle/2023.11-gfbf-2023b
 module load mpi4py/3.1.5-gompi-2023b
+module load matplotlib/3.8.2-gfbf-2023b
 ```
 
-Run the three versions on the same five scenarios:
+Run the four versions on the same five scenarios:
 
 ```bash
 python -m src.simulation --scenarios 5 --seed 42 --out results/fc_seq
 python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel python --out results/fc_par
+python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel numpy --out results/fc_numpy
 srun -n 2 --cpus-per-task=2 python -m src.mpi_simulation --scenarios 5 --seed 42 --out results/fc_mpi
 ```
 
 The `srun` command needs a Slurm allocation, for example `salloc --ntasks=2 --cpus-per-task=2`, or run it inside `sbatch`.
 
-Compare the outputs. Both commands must print nothing:
+Compare the outputs. All three commands must print nothing:
 
 ```bash
 diff -q results/fc_seq/scenarios.csv results/fc_par/scenarios.csv
+diff -q results/fc_seq/scenarios.csv results/fc_numpy/scenarios.csv
 diff -q results/fc_seq/scenarios.csv results/fc_mpi/scenarios.csv
 ```
 
@@ -60,7 +63,9 @@ Run the unit tests:
 python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation
 ```
 
-All tests pass. One test is skipped when `mpi4py` or `mpirun` is not available.
+All tests should pass. One test is skipped when `mpi4py` or `mpirun` is not available.
+
+To also reproduce the final analysis tables, plots and connection ranking, use the automatic check in Section 2.
 
 ## 4. If something fails
 
@@ -77,3 +82,20 @@ All tests pass. One test is skipped when `mpi4py` or `mpirun` is not available.
 |---|---|---|
 | Sequential and multiprocessing (2 workers) runs, and unit tests, in a fresh clone | Linux machine outside the cluster, commit `a5cf4c7` | Identical `scenarios.csv`; 52 unit tests pass (1 skipped) |
 | Full check with `srun` and the cluster modules | HPC cluster | PASSED: job 44723, node fortran, commit 8fe9fb5, 2026-12-11 ([log](validation/fresh_clone_44723.out)) |
+
+## AI USE AND REFERENCES
+
+We used Claude (Anthropic, https://claude.ai) and ChatGPT (OpenAI, https://chatgpt.com) as supporting tools in the development, verification and documentation of the fresh-clone procedure.
+
+Claude assisted with the development and subsequent updates of the automated verification script and with troubleshooting the unit test import issue. ChatGPT assisted with reviewing and updating the manual instructions to ensure consistency with the automated script.
+
+The prompts used include requests for guidance on checking the existing verification workflow, updating the manual instructions to cover all four implementations and preserving the original structure of the documentation.
+
+We verified the complete procedure on the University HPC cluster, where the final fresh-clone check passed in 49 seconds (Slurm job 44723).
+
+**References**
+
+- Matteo Turilli, *Operating Systems and Parallel Computing Group Assignment: Parallel Data Analytics on the HPC Cluster*.
+- [Project README](../README.md)
+- [Fresh-clone verification script](../slurm/fresh_clone_check.sh)
+- [HPC verification log](validation/fresh_clone_44723.out)
