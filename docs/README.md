@@ -24,7 +24,7 @@ These documents explain how performance experiments are executed on the Universi
 | [Benchmarking](benchmarking.md) | Documents the benchmark scripts, Slurm execution workflow, timing collection, and validation of measurements. |
 | [Timing CSV Schema](timing_schema.md) | Defines the timing fields, experiment configurations, and metadata recorded to support reproducibility. |
 | [Baseline Profiling](profiling/profiling.md) | Presents the sequential baseline, profiling measurements, and rationale for the selected experiment size. |
-| [Raw Timing Data](timings/README.md) | Provides access to the HPC timing datasets used for performance comparisons. |
+| [Timing Evidence Index](timings/README.md) | Lists every HPC timing dataset, its Slurm jobs and analysis, and separates the final evidence from pilot and historical data. |
 
 ### Final Results (December 2026)
 
@@ -32,6 +32,7 @@ This table was drafted with assistance from Claude (Anthropic); the team checked
 
 | Document | Description |
 |---|---|
+| [Final sequential baseline](validation/sequential_workload_validation_43417.md) | Job 43417: five sequential runs of 110,000 scenarios (median 658.50 s elapsed, 658.23 s compute), the denominator for all final speedups. Data: [final_sequential_validation.csv](timings/final_sequential_validation.csv). |
 | [Paired MPI and multiprocessing comparison](paired_mpi_multiprocessing_results.md) | Final strong scaling, 1–64 workers, 110,000 scenarios: both implementations in the same Slurm job. |
 | [Amdahl, Karp–Flatt and overhead analysis](amdahl_analysis.md) | Fitted serial fractions, per-worker serial fraction, start-up overhead model, resource cost and 64-worker interpretation. |
 | [NumPy vectorization](numpy_scaling.md) | NumPy kernel against Python, 1–32 workers, compared with the final sequential baseline. |
@@ -40,6 +41,9 @@ This table was drafted with assistance from Claude (Anthropic); the team checked
 | [Which connections matter most](link_criticality.md) | Ranking of the 63 connections by passenger impact (single closures and Monte Carlo attribution). |
 | [Final pool configuration check](validation/final_pool_config_check.md) | Equivalence check with the final pool settings, and the 64-worker start-up issue. |
 | [Fresh-clone check](fresh_clone_guide.md) | How to verify the whole pipeline from a new clone, and the recorded results. |
+| [Timing evidence index](timings/README.md) | Which CSV file and Slurm jobs support each final result, and which files are pilots or historical. |
+
+An earlier sequential baseline, `results/timings/sequential_campaign.csv` (job 42954, 5 Dec), is kept for the record. It is not the final denominator; the final one is job 43417.
 
 ### Strong-Scaling Results (preliminary, 17 Nov checkpoint)
 
@@ -75,7 +79,7 @@ These resources document the checks performed to verify that the implementations
 | [Checkpoint Validation](validation/checkpoint_smoke_test.md) | Records small-scale sequential and multiprocessing equivalence checks and successful Slurm execution evidence. |
 | [Paired MPI and Multiprocessing Comparison](paired_mpi_multiprocessing_results.md) | Compares MPI and multiprocessing in the same Slurm job at 110,000 scenarios: compute time, speedup, efficiency and communication. |
 | [MPI Implementation](README_mpi.md) | Describes the MPI version: ranks, scenario partitioning, broadcast and gather, and how to run it. |
-| [Experiment Matrix](experiment_matrix_nov30.md) | Lists the final HPC experiments planned for the report. |
+| [Experiment Matrix (historical plan)](experiment_matrix_nov30.md) | The HPC experiments as planned on 30 Nov. Kept as a historical plan; the final results are in the Final Results table above. |
 | [Running from a Fresh Clone](fresh_clone_guide.md) | Steps and an automatic script to check that the project runs from a new clone on the cluster. |
 | [Project Tests](../tests/) | Contains tests for the simulation, data, scenarios, and parallel implementation. |
 
@@ -92,6 +96,8 @@ The main project components are organized as follows:
 | [`tests/`](../tests/) | Correctness and reproducibility tests. |
 | [`mpi_check/`](../mpi_check/) | MPI environment setup and verification on the HPC cluster. |
 
+The root [`report.md`](../report.md) is Helen's contribution note (NumPy implementation, scenario generation and data loading). It is not the final project report, which is submitted separately as a PDF.
+
 ## AI USE AND REFERENCES
 
 This documentation index was prepared with assistance from ChatGPT (OpenAI).
@@ -106,6 +112,8 @@ Prompts included requests to:
 - Verify references against the existing project files
 
 The documentation links and descriptions were reviewed against the existing repository.
+
+The final sequential baseline row, the timing evidence index links, the historical labels and the `report.md` note were added with assistance from Claude (Anthropic, https://claude.ai), which helped with the wording; the links and job numbers were checked against the repository.
 
 **References**
 
