@@ -91,3 +91,9 @@ Pool start-up took 0.1-0.2 s. Cluster numbers come from the scaling runs.
 
 First cluster test (job 29796, 2,000 scenarios): 4 workers on `--cpus-per-task=4`
 (2 physical cores) took 4.80 s compute vs 12.27 s sequential, 2.6x.
+
+## AI USE AND REFERENCES
+
+I used Claude (Anthropic, https://claude.ai) as a supporting tool for this document. Claude helped me structure the description of the driver and check the commands and timings against `src/parallel.py`, `tests/test_parallel.py` and the Slurm log of job 29796. The design choices and the measurements are mine; I reviewed the final text and checked every number against the logs.
+
+Prompts included (paraphrased): write a short README for `src/parallel.py` that explains the design choices and how to run it; check that the commands and numbers in the README match the code and the job logs.
