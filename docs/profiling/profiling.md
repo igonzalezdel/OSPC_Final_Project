@@ -116,3 +116,7 @@ From the repository root on the cluster:
 - `profile.json`: step 1 measurements, fit and machine info
 - `cprofile_top.txt`: cProfile output (top 15 functions)
 - `baseline_run_29700.out`: Slurm output of the full run, including `/usr/bin/time -v` and `summary.json`
+
+## AI use
+
+I wrote this report with support from Claude (Anthropic), which helped plan the profiling steps and draft the text. I ran the profiling jobs (29697 and 29700) on the cluster, and the numbers come from the output files listed above.
