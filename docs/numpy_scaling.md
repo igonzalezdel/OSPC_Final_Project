@@ -117,4 +117,4 @@ Stop the JupyterHub server before the 32-worker job (it needs 64 CPUs, the per-u
 
 ## AI use (final-baseline update)
 
-Section 5 was updated on 9 Dec to compare against the final sequential baseline (job 43417). Claude (Anthropic) helped us draft the updated text; the figures come from `timings/final_numpy_scaling_v2.csv` and `timings/final_sequential_validation.csv` and were checked against them.
+Section 5 was updated on 9 Dec to compare against the final sequential baseline (job 43417). The updated text was drafted with assistance from Claude (Anthropic); the figures come from `timings/final_numpy_scaling_v2.csv` and `timings/final_sequential_validation.csv` and were checked against them.

@@ -197,9 +197,7 @@ multiprocessing and MPI alternately in the same job on an idle node.
   (1, 2, 4, 8, 16 ranks, 500 scenarios: all byte-identical to the sequential run).
 
 ## Use of AI
-The author built `src/mpi_simulation.py`, its tests and the Slurm and helper
-scripts with support from Claude (Anthropic), which explained mpi4py, helped
-plan the split of scenarios between ranks and suggested code and tests. The
-author adapted and reviewed the code, ran every MPI job on the cluster and
-checked the results against the sequential program. Details are in the header
+`src/mpi_simulation.py`, its tests, the Slurm and helper scripts were developed
+with assistance from Claude (Anthropic) for the design, the code and the tests.
+The author reviews them and runs them on the cluster. Details are in the header
 comment of each file.

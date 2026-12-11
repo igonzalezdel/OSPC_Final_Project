@@ -28,7 +28,7 @@ These documents explain how performance experiments are executed on the Universi
 
 ### Final Results (December 2026)
 
-This table was added with assistance from Claude (Anthropic); the team checked every link.
+This table was drafted with assistance from Claude (Anthropic); the team checked every link.
 
 | Document | Description |
 |---|---|

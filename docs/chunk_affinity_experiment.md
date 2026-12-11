@@ -148,4 +148,4 @@ gunzip -k docs/timings/chunk_experiment/chunks.csv.gz
 
 ### AI use
 
-We ran the experiment and chose the final pool policy; Claude (Anthropic) helped us draft the wording of Sections 5a and 7. The numbers were taken from `docs/timings/chunk_experiment/summary.csv`, `docs/paired_mpi_multiprocessing_results.md` and the Slurm logs, and checked against them.
+Sections 5a and 7 were drafted with assistance from Claude (Anthropic). The numbers were taken from `docs/timings/chunk_experiment/summary.csv`, `docs/paired_mpi_multiprocessing_results.md` and the Slurm logs, and checked against them.

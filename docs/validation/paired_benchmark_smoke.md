@@ -75,7 +75,7 @@ These results show why it is important to use comparable timing boundaries. Howe
 
 ## AI USE AND REFERENCES
 
-We developed the paired benchmark script and its documentation with support from ChatGPT (OpenAI, https://chatgpt.com/). ChatGPT helped us understand the technical concepts, reason through the code changes and troubleshoot issues, and parts of the code and text started from its suggestions. We adapted that material, ran the benchmark on the cluster and validated the experimental results ourselves.
+The paired benchmark script and its documentation were developed with assistance from ChatGPT (OpenAI, https://chatgpt.com/) and include AI-generated content. ChatGPT provided step-by-step guidance throughout the implementation, helping us understand the technical concepts, reason through the code changes, troubleshoot issues and validate the experimental results.
 
 Prompts included requests to:
 

@@ -46,6 +46,6 @@ The full scaling experiments require controlled Slurm allocations, larger worklo
 
 ## AI USE AND REFERENCES
 
-We wrote this validation report with support from ChatGPT (OpenAI). AI was used to explain the HPC testing workflow, interpret Slurm job records and structure the documentation. Prompts included requests to verify sequential and parallel execution, explain environment modules, compare outputs and document smoke-test evidence.
+This validation report was drafted with ChatGPT (OpenAI) assistance. AI was used to explain the HPC testing workflow, interpret Slurm job records and structure the documentation. Prompts included requests to verify sequential and parallel execution, explain environment modules, compare outputs and document smoke-test evidence.
 
 The commands were executed and the results checked by the author on the University HPC cluster.

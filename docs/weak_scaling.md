@@ -164,7 +164,7 @@ We retain both campaigns to document how weak-scaling performance evolved after 
 ## AI USE AND REFERENCES
 We used Claude (Anthropic, https://claude.ai) and ChatGPT (OpenAI, https://chatgpt.com) as supporting tools throughout the weak-scaling experiments and their documentation.
 
-We planned the experiments with help from Claude, which also helped us prepare the Slurm commands and draft the plotting script. Both tools helped us review the experimental results, check calculations, interpret performance patterns and improve the clarity of the documentation.
+Claude assisted us in planning the experiments, preparing Slurm commands and developing the plotting script. Both tools helped us review the experimental results, check calculations, interpret performance patterns and improve the clarity of the documentation.
 
 Prompts included requests for guidance on experimental design within the HPC resource limits, verification of timing and efficiency calculations, comparison of pinned and unpinned configurations, and feedback on our interpretation of the results.
 

@@ -56,4 +56,4 @@ The 64-CPU job needs the whole per-user limit, so it only starts with no Jupyter
 
 ## AI use
 
-We ran the checks on the cluster and investigated the 64-worker failure ourselves; Claude (Anthropic) assisted with the script changes and the wording of this document. Results were copied from the Slurm logs above and checked against them.
+The script changes and this document were written with assistance from Claude (Anthropic). Results were copied from the Slurm logs above and checked against them.
