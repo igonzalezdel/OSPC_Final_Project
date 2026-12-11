@@ -400,7 +400,7 @@ Replacing two of the three Floyd–Warshall loops with NumPy operations makes on
 
 ### Weak scaling
 
-With about 3,125 scenarios per worker (1 worker = 3,125 scenarios, 32 workers = 100,000), run time stays flat from 1 to 2 workers, rises by about 24% at 4 workers and then stays almost flat up to 32 workers (efficiency 0.75 at 32). These runs (30 Nov) were made before CPU pinning was introduced and with only about 19 s of work per worker. See [docs/weak_scaling.md](docs/weak_scaling.md).
+With about 3,125 scenarios per worker (1 worker = 3,125 scenarios, 32 workers = 100,000), and workers pinned to physical cores, run time stays close to 20 s from 1 to 16 workers and reaches 21.7 s at 32 workers: a weak-scaling efficiency of **91.9%** (jobs 44150–44155, 9 Dec). The first campaign (30 Nov), run before pinning was introduced, reached 75.5%, with most of the loss between 2 and 4 workers. The two campaigns also differ in date, code version and node load, so not all of the improvement can be attributed to pinning. See [docs/weak_scaling.md](docs/weak_scaling.md); data: [weak_scaling_pinned_haskell.csv](docs/timings/weak_scaling_pinned_haskell.csv); plot: [weak_pinned/weak_scaling_elapsed_s.png](docs/plots/weak_pinned/weak_scaling_elapsed_s.png).
 
 ### Chunk size and CPU affinity (Experiment E)
 
@@ -452,6 +452,8 @@ The assignment requires computation to be timed separately from loading the data
 
 From the final speedups, the Karp–Flatt effective serial fraction e = (1/S − 1/p) / (1 − 1/p) is about **0.2%** at 16–32 workers (0.21% and 0.19% for multiprocessing). Profiling estimated that 0.54% of the sequential run is spent outside the shortest-path and metric computation (loading, scenario generation and writing), but scenario generation also runs in parallel in the parallel versions, so it is not part of their serial fraction. Above 32 workers the formula no longer applies, because the 64 workers share 32 physical cores.
 
+The full analysis, with the Amdahl fit for each series, the Karp–Flatt metric per worker count, the start-up overhead model, the pinned/unpinned cross-check and the resource cost in core-hours, is in [docs/amdahl_analysis.md](docs/amdahl_analysis.md) (fitted serial fraction 0.192% for multiprocessing compute time; reproduce with `python scripts/analyze_amdahl.py`).
+
 The earlier estimates in [docs/serial_fraction_estimate.md](docs/serial_fraction_estimate.md) (1.09% at 32 workers) come from the preliminary November sweep below, which ran without CPU pinning. To reproduce them: `python scripts/estimate_serial_fraction.py`.
 
 ### Preliminary strong scaling (November 17 checkpoint)
@@ -476,10 +478,10 @@ Every parallel version is compared with the sequential program on the same data 
 | Multiprocessing, Python kernel | 1–64 workers | [final_equivalence_check.md](docs/validation/final_equivalence_check.md) (jobs 42344, 42347), [ht64_equiv_42437.out](docs/ht64_equiv_42437.out) |
 | Multiprocessing, NumPy kernel | 1–32 workers | jobs 42348, 42962 ([numpy_equiv_42962.out](docs/validation/numpy_equiv_42962.out)) |
 | MPI | 1–32 ranks; 64 ranks | [mpi_equivalence_42255.log](docs/validation/mpi_equivalence_42255.log); [mpi_equivalence_64ranks_43864.out](docs/validation/mpi_equivalence_64ranks_43864.out) |
-| Final pool settings (pinned, 4 chunks per worker) | 1–32 workers | `docs/validation/final_pool_config_check.md` (jobs 43856, 43857) |
+| Final pool settings (pinned, 4 chunks per worker) | 1–32 workers | [final_pool_config_check.md](docs/validation/final_pool_config_check.md) (jobs 43856, 43857) |
 | Unit tests | `python -m pytest -q` | `tests/` |
 
-**Fresh-clone check.** `slurm/fresh_clone_check.sh` clones the repository into a new folder, runs the tests, the sequential, multiprocessing, NumPy and MPI versions on a small workload, compares their outputs and rebuilds the figures from the committed CSVs ([guide](docs/fresh_clone_guide.md)).
+**Fresh-clone check.** `slurm/fresh_clone_check.sh` clones the repository into a new folder, runs the tests, the sequential, multiprocessing, NumPy and MPI versions on a small workload, compares their outputs, rebuilds the tables and figures from the committed CSVs (paired comparison, Amdahl analysis, weak scaling, chunk experiment) and reruns the connection ranking, checking that the regenerated CSVs are identical to the committed ones ([guide](docs/fresh_clone_guide.md)).
 
 Generated `results/` and `logs/` directories are excluded from Git. The raw timing CSVs, logs, plotting code and Slurm scripts behind every reported number are committed under `docs/`, `scripts/` and `slurm/`.
 
