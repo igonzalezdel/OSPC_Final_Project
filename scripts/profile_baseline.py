@@ -15,6 +15,9 @@ the target runtime (default 10 minutes).
 Usage (from the repository root, on the cluster inside a Slurm job):
     python scripts/profile_baseline.py --sizes 1000 4000 16000 --out results/profiling
 """
+# AI USE: written with support from Claude (Anthropic), which helped with the
+# timing and memory measurements, the cProfile step and the size fit.
+# I reviewed it and ran it on the cluster (jobs 29697 and 29700).
 
 import argparse
 import cProfile
