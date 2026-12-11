@@ -35,3 +35,9 @@ so the 10-minute sequential baseline needs roughly 50,000 scenarios (check on th
 ## raw/
 `renfe_viajeros_madrid_2018.csv`: Renfe, passengers per station per 30-minute slot, Madrid 2018 (CC BY 4.0).
 The GTFS zip is not committed (270 MB unzipped).
+
+## AI USE AND REFERENCES
+
+I used Claude (Anthropic, https://claude.ai) as a supporting tool for this README. Claude helped me summarise how the dataset was built and check the station count, coverage and file list against `scripts/build_madrid_dataset.py` and its output. I chose the data sources and the 60-station cut, and checked the final text against the files.
+
+Prompts included (paraphrased): write a short README for the Madrid Cercanías dataset that explains each file and the data sources; check the numbers in it against the build script output.
