@@ -9,6 +9,9 @@
 #SBATCH --mem=8G
 #SBATCH --time=00:30:00
 #SBATCH --output=profile_baseline_%j.out
+#
+# AI USE: written with support from Claude (Anthropic), which helped with the
+# Slurm options and the thread settings. I reviewed it and ran it (job 29697).
 
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
 module load SciPy-bundle/2023.11-gfbf-2023b
