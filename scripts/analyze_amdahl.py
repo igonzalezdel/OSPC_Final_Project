@@ -12,6 +12,11 @@ Reads only tracked CSVs in docs/timings/ and writes:
 Run from the repository root:
   python scripts/analyze_amdahl.py
 """
+# AI USE: written with support from Claude (Anthropic), which drafted the
+# script at my request from the timing CSVs our team committed (Amdahl fit,
+# Karp-Flatt, overhead breakdown, cost tables and plots). I chose what the
+# analysis had to cover from the assignment and our task board, reviewed the
+# results and checked them against the CSVs.
 
 from pathlib import Path
 
