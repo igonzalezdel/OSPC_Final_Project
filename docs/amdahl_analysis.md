@@ -2,7 +2,7 @@
 
 **Summary.** On 110,000 scenarios with one physical core per worker, both the multiprocessing pool and MPI reach a compute speedup of about 30.2x at 32 workers (94% efficiency). An Amdahl fit gives a serial fraction of about 0.2% for the compute phase. Counting pool start-up, the pool's fraction rises to 0.44%, and start-up is the cost that grows with more workers: 1.47 s at 32 workers and 2.83 s at 64. Running 64 workers on the same 32 cores (two hardware threads per core) reaches 37.1x, well below the 57x Amdahl predicts for 64 real cores, because hardware threads share a core. With the NumPy kernel, start-up becomes 45% of the run at 32 workers, so NumPy stops scaling well after 4 workers.
 
-All numbers come from `scripts/analyze_amdahl.py`, which reads only tracked CSVs in `docs/timings/`.
+The results are reproduced using `scripts/analyze_amdahl.py` and `scripts/plot_weak_scaling.py`, which read the archived timing CSVs in `docs/timings/`.
 
 ## 1. Data used
 
@@ -149,7 +149,7 @@ The full experimental setup, timing ranges and limitations are documented in [we
 
 ## 9. Resource cost
 
-Core-seconds = workers x elapsed time, against 658.5 core-seconds for the sequential run:
+Allocated core-seconds = physical cores × elapsed time, against 658.5 core-seconds for the sequential run:
 
 | Configuration | Elapsed | Core-seconds | vs sequential |
 |---|---:|---:|---:|
@@ -204,11 +204,18 @@ Job 43865 ran 64 pool workers and 64 MPI ranks on 64 logical CPUs, which are the
 
 ## Reproduce
 
+From the repository root:
+
 ```bash
 python scripts/analyze_amdahl.py
+python scripts/plot_weak_scaling.py docs/timings/weak_scaling_pinned_haskell.csv --out-dir docs/plots/weak_pinned
 ```
 
-Outputs: `timings/amdahl_summary.csv`, `timings/amdahl_fits.csv`, `timings/amdahl_crosscheck.csv`, `timings/amdahl_numpy_weak.csv`, and the three `plots/amdahl_*.png` figures.
+The first command regenerates `timings/amdahl_summary.csv`, `timings/amdahl_fits.csv`, `timings/amdahl_crosscheck.csv`, `timings/amdahl_numpy_weak.csv`, and the three `plots/amdahl_*.png` figures.
+
+The second command regenerates the pinned weak-scaling plot and summary table separately.
+
+Both commands were successfully verified during the final HPC fresh-clone check ([job 44723](validation/fresh_clone_44723.out)).
 
 ## AI USE AND REFERENCES
 
