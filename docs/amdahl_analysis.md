@@ -12,7 +12,8 @@ All numbers come from `scripts/analyze_amdahl.py`, which reads only tracked CSVs
 | Pool and MPI, 1-32 workers | `timings/paired_campaign_repetitions.csv` | 43421-43517 | Helen's paired campaign, commit `fa71080`, Python kernel, 5 reps per implementation, pool and MPI alternated inside one job |
 | Pool and MPI, 64 workers | same file | 43865 | commit `8840ac8`, 64 logical CPUs on 32 physical cores, node load 46-86 |
 | NumPy kernel, 1-32 workers | `timings/final_numpy_scaling_v2.csv` | 43173-43178 | commit `ac1cfd9`, 5 reps, haskell |
-| Weak scaling | `timings/weak_scaling_haskell.csv` | 41002-41007 | 3,125 scenarios per worker, commit `c94f5a1` |
+| Weak scaling (unpinned) | `timings/weak_scaling_haskell.csv` | 41002-41007 | 3,125 scenarios per worker, commit `c94f5a1` |
+| Weak scaling (pinned) | `timings/weak_scaling_pinned_haskell.csv` | 44150-44155 | 3,125 scenarios per worker, commit `e363f47` |
 | Pilot (cross-check only) | `timings/strong_scaling_haskell.csv` | Nov 16 jobs | 100,000 scenarios, commit `05edb4e`, workers **not** pinned |
 
 **Denominators.** Compute speedups use the sequential median compute (658.2329 s). Elapsed speedups use the sequential median elapsed (658.4974 s). These match Helen's corrected `paired_campaign_summary.csv` (commit `8840ac8`) to four decimals.
@@ -127,8 +128,24 @@ An Amdahl fit to the NumPy pool-relative speedups gives **f = 5.9%** (std. error
 The NumPy runs used a different commit (`ac1cfd9`) and were run on a different day from the Python baseline, so the 218x figure crosses sessions. Section 4 of `numpy_scaling.md` also shows compute itself slowing between 4 and 8 workers (5.62 s against an ideal 4.13 s); those NumPy runs were not pinned.
 
 ## 8. Weak scaling
+Both weak-scaling campaigns used the Python kernel with 3,125 scenarios per worker and five repetitions per configuration. The original campaign was conducted without CPU pinning on 30 November, and the experiment was repeated with pinned workers on 9 December.
 
-From `weak_scaling.md` (Python kernel, 3,125 scenarios per worker): efficiency `T(1)/T(p)` is 1.00 at 2 workers, 0.81 at 4 and 0.75 at 32. Most of the drop happens between 2 and 4 workers in the compute phase; from 4 to 32 workers the run grows only 7%, mostly from pool start-up (0.17 s to 1.36 s). These runs were also not pinned, so the 2-to-4 step may share the cause found in section 6. That is a hypothesis; weak scaling was not rerun with pinning.
+| Workers | Unpinned elapsed (s) | Pinned elapsed (s) | Unpinned efficiency | Pinned efficiency |
+|---:|---:|---:|---:|---:|
+| 1 | 18.92 | 19.93 | 100.0% | 100.0% |
+| 2 | 18.98 | 19.94 | 99.7% | 100.0% |
+| 4 | 23.43 | 19.71 | 80.7% | 101.1% |
+| 8 | 24.20 | 20.00 | 78.2% | 99.6% |
+| 16 | 24.07 | 20.37 | 78.6% | 97.8% |
+| 32 | 25.06 | 21.68 | 75.5% | 91.9% |
+
+In the original campaign, most of the efficiency loss occurred between 2 and 4 workers. With pinning, elapsed time remains close to 20 s up to 8 workers, and efficiency at 32 workers increases from 75.5% to 91.9%.
+
+This supports the CPU-affinity explanation discussed in Section 6 and investigated in Experiment E. However, the campaigns differ in code version, date and node load, so the improvement cannot be attributed entirely to pinning.
+
+Pool start-up still grows with the number of workers, from 0.13 s at one worker to 1.52 s at 32 workers. This is consistent with the increasing overhead observed in the strong-scaling analysis.
+
+The full experimental setup, timing ranges and limitations are documented in [weak_scaling.md](weak_scaling.md).
 
 ## 9. Resource cost
 
@@ -183,7 +200,7 @@ Job 43865 ran 64 pool workers and 64 MPI ranks on 64 logical CPUs, which are the
 - Sequential baseline (job 43417), paired campaign and NumPy sweep ran in separate jobs, on different days and commits. Medians are compared, not individual runs.
 - Each configuration in the paired campaign ran its 5 repetitions back to back in one job, alternating pool and MPI.
 - One dataset, one seed and one workload size. Results should not be generalised to larger networks.
-- Mechanisms marked as plausible or hypothesis (chunk tail effect, pinning in weak scaling) were not tested directly.
+- The pinned weak-scaling campaign provides further evidence of the importance of CPU affinity. However, differences in code versions and node loads limit direct causal comparisons between the two campaigns.
 
 ## Reproduce
 
@@ -192,3 +209,24 @@ python scripts/analyze_amdahl.py
 ```
 
 Outputs: `timings/amdahl_summary.csv`, `timings/amdahl_fits.csv`, `timings/amdahl_crosscheck.csv`, `timings/amdahl_numpy_weak.csv`, and the three `plots/amdahl_*.png` figures.
+
+## AI USE AND REFERENCES
+
+We used ChatGPT (OpenAI, https://chatgpt.com) as a supporting tool when updating the weak-scaling analysis.
+
+The prompts used include requests for guidance on incorporating the new experimental data into the existing analysis, help with verifying efficiency calculations, and feedback on our interpretation of the differences between pinned and unpinned configurations.
+
+The experimental results were obtained by our team on the HPC cluster. The analysis is based on our measurements and the timing data stored in the repository.
+
+**References**
+
+- Matteo Turilli, *Operating Systems and Parallel Computing Group Assignment: Parallel Data Analytics on the HPC Cluster*.
+- [Sequential profiling and serial fraction estimate](serial_fraction_estimate.md)
+- [Final sequential baseline](timings/final_sequential_validation.csv)
+- [Paired MPI and multiprocessing comparison](paired_mpi_multiprocessing_results.md)
+- [NumPy scaling analysis](numpy_scaling.md)
+- [Weak-scaling analysis](weak_scaling.md)
+- [Unpinned weak-scaling data](timings/weak_scaling_haskell.csv)
+- [Pinned weak-scaling data](timings/weak_scaling_pinned_haskell.csv)
+- [Experiment E: Chunk size and CPU affinity](chunk_affinity_experiment.md)
+
