@@ -1,0 +1,248 @@
+
+== Clone https://github.com/igonzalezdel/OSPC_Final_Project.git (main) into a temporary folder
+OK:   git clone --quiet --branch main https://github.com/igonzalezdel/OSPC_Final_Project.git /tmp/tmp.StTnlkbxeh/repo
+Commit: 8fe9fb5
+
+== Load the modules (README Section 4 and slurm/mpi_run.sh)
+OK:   python -c import matplotlib, pandas
+Python 3.11.5
+
+== Sequential, 5 scenarios, seed 42 (README Section 5, step 1)
+5 scenarios, 60 stations: input 0.001 s, compute 0.036 s, output 0.000 s -> results/fc_seq/
+OK:   python -m src.simulation --scenarios 5 --seed 42 --out results/fc_seq
+
+== Multiprocessing, 2 workers (README Section 5, step 2)
+5 scenarios, 2 workers (python): startup 0.17 s, compute 0.03 s, total 0.21 s -> results/fc_par/
+OK:   python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel python --out results/fc_par
+
+== MPI, 2 ranks (docs/README_mpi.md)
+5 scenarios, 2 ranks on 1 node(s) (python): input 0.002 s, bcast 0.000 s, compute 0.02 s, gather 0.000 s, output 0.000 s, total 0.03 s -> results/fc_mpi/
+OK:   srun -n 2 --cpus-per-task=2 python -m src.mpi_simulation --scenarios 5 --seed 42 --out results/fc_mpi
+
+== NumPy kernel, 2 workers (docs/numpy_scaling.md)
+5 scenarios, 2 workers (numpy): startup 0.18 s, compute 0.00 s, total 0.18 s -> results/fc_numpy/
+OK:   python -m src.parallel --workers 2 --scenarios 5 --seed 42 --kernel numpy --out results/fc_numpy
+
+== Compare the four outputs
+OK:   diff -q results/fc_seq/scenarios.csv results/fc_par/scenarios.csv
+OK:   diff -q results/fc_seq/scenarios.csv results/fc_mpi/scenarios.csv
+OK:   diff -q results/fc_seq/scenarios.csv results/fc_numpy/scenarios.csv
+
+== Rebuild the final tables and figures from the archived CSVs
+T1 = 590.582 s (median of 5 multiprocessing runs, metric elapsed_s)
+
+workers reps  median s    min s    max s  speedup efficiency
+      1    5   590.582  587.039  592.524     1.00       1.00
+      2    5   296.805  296.681  301.078     1.99       0.99
+      4    5   149.242  147.618  157.254     3.96       0.99
+      8    5    92.061   91.621   92.461     6.42       0.80
+     16    5    47.638   47.134   47.859    12.40       0.77
+     32    5    24.697   24.518   25.103    23.91       0.75
+
+Saved results/plots/strong_scaling_elapsed_s.png and results/plots/strong_scaling_elapsed_s.csv
+OK:   python scripts/plot_scaling.py docs/timings/strong_scaling_haskell.csv --scenarios 100000 --kernel python --baseline multiprocessing
+3,125 scenarios per worker, T(1) = 18.920 s (elapsed_s)
+
+workers scenarios reps  median s    min s    max s  spread efficiency startup s  load 1m
+      1      3125    5    18.920   18.673   19.100    2.3%      1.000     0.116     12.3
+      2      6250    5    18.978   18.858   19.332    2.5%      0.997     0.108     13.2
+      4     12500    5    23.431   23.293   23.822    2.3%      0.807     0.173     15.0
+      8     25000    5    24.197   23.494   28.075   18.9%      0.782     0.344     23.4
+     16     50000    5    24.073   23.390   24.240    3.5%      0.786     0.685     23.3
+     32    100000    5    25.064   24.947   25.439    2.0%      0.755     1.361     32.5
+
+Saved results/fc_plots/weak/weak_scaling_elapsed_s.png and results/fc_plots/weak/weak_scaling_elapsed_s.csv
+OK:   python scripts/plot_weak_scaling.py docs/timings/weak_scaling_haskell.csv --out-dir results/fc_plots/weak
+120 runs, distinct result checksums: 1
+ workers  chunks_per_worker  pinned  compute_median_s  busy_mean_median_s  tail_median_s  utilization_median  shared_cores_median  efficiency_vs_8w  speedup_vs_unpinned
+       8                  1       0          106.9651             88.6935        28.7616              0.8543                  2.0            1.0000               1.0000
+       8                  1       1           82.4628             78.3175         1.8401              0.9875                  0.0            1.0000               1.2971
+       8                  4       0          104.6188             90.7918         8.1897              0.9664                  1.0            1.0000               1.0000
+       8                  4       1           85.8867             79.9218         5.6863              0.9517                  0.0            1.0000               1.2181
+       8                 16       0           94.8296             92.8601         4.8779              0.9666                  1.0            1.0000               1.0000
+       8                 16       1           78.9838             77.6100         2.7960              0.9796                  0.0            1.0000               1.2006
+       8                 64       0           91.8391             91.1265         1.1997              0.9922                  1.0            1.0000               1.0000
+       8                 64       1           82.0829             81.6573         1.1655              0.9931                  0.0            1.0000               1.1189
+      16                  1       0           61.4445             54.8716        20.7163              0.8921                  8.0            0.8704               1.0000
+      16                  1       1           44.3320             42.2440         2.6989              0.9619                  0.0            0.9301               1.3860
+      16                  4       0           60.7352             55.8167        12.2892              0.9190                  7.0            0.8613               1.0000
+      16                  4       1           44.0204             42.0099         2.6777              0.9546                  0.0            0.9755               1.3797
+      16                 16       0           56.9105             55.4965         2.4473              0.9759                  6.0            0.8331               1.0000
+      16                 16       1           42.9113             41.7120         1.8349              0.9721                  0.0            0.9203               1.3262
+      16                 64       0           56.1542             55.7882         0.6887              0.9941                  6.0            0.8177               1.0000
+      16                 64       1           42.0802             41.6981         0.5811              0.9929                  0.0            0.9753               1.3345
+      32                  1       0           32.7367             28.4583        11.5267              0.8740                 11.0            0.8169               1.0000
+      32                  1       1           25.2115             23.7998         2.1369              0.9395                  0.0            0.8177               1.2985
+      32                  4       0           30.6078             27.0135         5.1136              0.8842                  9.0            0.8545               1.0000
+      32                  4       1           25.1779             23.7583         1.9975              0.9431                  0.0            0.8528               1.2157
+      32                 16       0           30.1895             29.5129         1.3454              0.9764                 11.0            0.7853               1.0000
+      32                 16       1           24.4460             23.6004         1.2600              0.9654                  0.0            0.8077               1.2349
+      32                 64       0           27.9281             27.6895         0.3561              0.9915                  9.0            0.8221               1.0000
+      32                 64       1           23.9767             23.8057         0.3328              0.9914                  0.0            0.8559               1.1648
+OK:   python scripts/analyze_chunk_experiment.py --runs docs/timings/chunk_experiment/runs.csv --out results/fc_plots/chunk --plots results/fc_plots/chunk
+
+MEDIAN TIMINGS
+------------------------------------------------------------------------------
+ Workers     Load (s)    Compute (s)    Write (s)   Startup (s)   Elapsed (s)
+       1       0.0017       590.3595       0.0805        0.1029      590.5819
+       2       0.0017       296.5844       0.0811        0.0979      296.8053
+       4       0.0017       148.9509       0.0808        0.1690      149.2420
+       8       0.0017        91.6045       0.0814        0.3385       92.0611
+      16       0.0017        46.8457       0.0827        0.6660       47.6382
+      32       0.0017        23.2464       0.0821        1.3275       24.6972
+
+EFFECTIVE SERIAL FRACTION
+------------------------------------------------------------------------------
+Baseline: one-worker multiprocessing, median = 590.5819 s
+ Workers   Elapsed (s)      Speedup    Efficiency        f_eff
+       8       92.0611       6.415x        80.19%       3.529%
+      16       47.6382      12.397x        77.48%       1.937%
+      32       24.6972      23.913x        74.73%       1.091%
+
+PROFILE-BASED ESTIMATE
+------------------------------------------------------------------------------
+Load time:                 0.002 s
+Scenario generation time:  3.130 s
+Write time:                0.150 s
+Non-compute total:         3.282 s
+Sequential wall time:      603.700 s
+Profile-based proportion: 0.5436%
+
+Note: The profile-based proportion is a proxy, not an exact
+theoretical serial fraction. The effective Amdahl estimates
+also include implementation and system effects.
+OK:   python scripts/estimate_serial_fraction.py
+Validated 1 workers/ranks, job 43421: 5 paired repetitions
+Validated 2 workers/ranks, job 43460: 5 paired repetitions
+Validated 4 workers/ranks, job 43482: 5 paired repetitions
+Validated 8 workers/ranks, job 43488: 5 paired repetitions
+Validated 16 workers/ranks, job 43499: 5 paired repetitions
+Validated 32 workers/ranks, job 43517: 5 paired repetitions
+Validated 64 workers/ranks, job 43865: 5 paired repetitions
+
+Campaign validation successful: 7 configurations, 35 paired repetitions.
+Summary: docs/timings/paired_campaign_summary.csv
+Repetitions: docs/timings/paired_campaign_repetitions.csv
+OK:   python scripts/analyze_paired_comparison.py docs/timings/paired_raw
+Created:
+docs/plots/paired_compute_speedup.png
+docs/plots/paired_compute_efficiency.png
+docs/plots/paired_external_wall_time.png
+OK:   python scripts/plot_paired_comparison.py
+OK:   test -s docs/plots/paired_compute_speedup.png
+OK:   test -s docs/plots/paired_compute_efficiency.png
+OK:   test -s docs/plots/paired_external_wall_time.png
+OK:   git diff --quiet -- docs/timings/paired_campaign_summary.csv docs/timings/paired_campaign_repetitions.csv
+
+== Amdahl, Karp-Flatt and overhead analysis (docs/amdahl_analysis.md)
+Sequential baseline: compute 658.2329 s, elapsed 658.4974 s
+               implementation                   metric  sequential_baseline_s  fitted_serial_fraction  standard_error  max_speedup_1_over_f  predicted_speedup_64  measured_speedup_64_smt  startup_intercept_s  startup_per_worker_s  predicted_startup_64_s  measured_startup_64_s
+              multiprocessing                  compute               658.2329                0.001922        0.000047            520.347693             57.088170                37.050563                  NaN                   NaN                     NaN                    NaN
+              multiprocessing                  elapsed               658.4974                0.004352        0.000110            229.794751             50.229261                31.759150                  NaN                   NaN                     NaN                    NaN
+                          MPI                  compute               658.2329                0.001992        0.000140            501.911463             56.862598                36.593297                  NaN                   NaN                     NaN                    NaN
+                          MPI                  elapsed               658.4974                0.002279        0.000140            438.876009             55.966143                36.171636                  NaN                   NaN                     NaN                    NaN
+              multiprocessing  pool_startup_linear_fit                    NaN                     NaN             NaN                   NaN                   NaN                      NaN             0.053072              0.044192                2.881331                 2.8303
+multiprocessing, NumPy kernel elapsed vs NumPy pool(1)                33.2485                0.059082        0.002416             16.925687             13.553139                      NaN                  NaN                   NaN                     NaN                    NaN
+ workers  mp_compute_speedup  mp_elapsed_speedup  mpi_compute_speedup  mp_compute_karp_flatt  mp_elapsed_karp_flatt  mp_startup_share_of_elapsed_pct  mp_core_seconds_vs_sequential
+       1              0.9948              0.9948               0.9917                    NaN                    NaN                           0.0161                         1.0052
+       2              1.9798              1.9790               1.9821                 0.0102                 0.0106                           0.0436                         1.0106
+       4              3.9337              3.9268               3.8454                 0.0056                 0.0062                           0.1366                         1.0187
+       8              7.8158              7.7698               7.7929                 0.0034                 0.0042                           0.4696                         1.0296
+      16             15.5208             15.2081              15.3109                 0.0021                 0.0035                           1.7312                         1.0521
+      32             30.2141             28.1444              30.2041                 0.0019                 0.0044                           6.3008                         1.1370
+      64             37.0506             31.7592              36.5933                    NaN                    NaN                          13.6505                         1.0076
+ workers  pilot_unpinned_ms_per_1000  final_pinned_ms_per_1000  pinned_faster_x  pilot_efficiency_vs_pool1
+       1                    5905.819                 6017.6027           0.9814                     1.0000
+       2                    2968.053                 3024.9173           0.9812                     0.9949
+       4                    1492.420                 1524.4973           0.9790                     0.9893
+       8                     920.611                  770.4582           1.1949                     0.8019
+      16                     476.382                  393.6282           1.2102                     0.7748
+      32                     246.972                  212.7009           1.1611                     0.7473
+ workers  numpy_elapsed_median_s  numpy_compute_median_s  numpy_startup_median_s  numpy_startup_share_pct  numpy_speedup_vs_pool1  numpy_speedup_vs_python_sequential  numpy_core_seconds  weak_elapsed_median_s  weak_efficiency
+       1                 33.2485                 33.0180                  0.1041                   0.3131                  1.0000                             19.8053             33.2485                18.9196           1.0000
+       2                 16.8718                 16.6400                  0.0987                   0.5850                  1.9707                             39.0295             33.7436                18.9783           0.9969
+       4                  8.6265                  8.3239                  0.1708                   1.9799                  3.8542                             76.3342             34.5060                23.4312           0.8075
+       8                  6.0869                  5.6171                  0.3406                   5.5956                  5.4623                            108.1827             48.6952                24.1969           0.7819
+      16                  3.6912                  2.8886                  0.6749                  18.2840                  9.0075                            178.3966             59.0592                24.0727           0.7859
+      32                  3.0153                  1.5141                  1.3545                  44.9209                 11.0266                            218.3854             96.4896                25.0638           0.7549
+OK:   python scripts/analyze_amdahl.py
+OK:   git diff --quiet -- docs/timings/amdahl_summary.csv docs/timings/amdahl_fits.csv docs/timings/amdahl_crosscheck.csv docs/timings/amdahl_numpy_weak.csv
+OK:   test -s docs/plots/amdahl_speedup_fit.png
+OK:   test -s docs/plots/amdahl_overhead.png
+OK:   test -s docs/plots/amdahl_karp_flatt.png
+
+== Weak scaling with pinned workers (docs/weak_scaling.md, Section 7)
+3,125 scenarios per worker, T(1) = 19.927 s (elapsed_s)
+
+workers scenarios reps  median s    min s    max s  spread efficiency startup s  load 1m
+      1      3125    5    19.927   19.173   20.032    4.3%      1.000     0.135     52.3
+      2      6250    5    19.935   19.255   20.800    7.8%      1.000     0.182     47.5
+      4     12500    5    19.710   19.643   19.816    0.9%      1.011     0.272     28.6
+      8     25000    5    20.004   19.874   20.262    1.9%      0.996     0.430     32.0
+     16     50000    5    20.370   20.317   20.851    2.6%      0.978     0.791     35.8
+     32    100000    5    21.676   21.198   22.773    7.3%      0.919     1.516     43.5
+
+Saved results/fc_plots/weak_pinned/weak_scaling_elapsed_s.png and results/fc_plots/weak_pinned/weak_scaling_elapsed_s.csv
+OK:   python scripts/plot_weak_scaling.py docs/timings/weak_scaling_pinned_haskell.csv --out-dir results/fc_plots/weak_pinned
+OK:   diff -q results/fc_plots/weak_pinned/weak_scaling_elapsed_s.csv docs/plots/weak_pinned/weak_scaling_elapsed_s.csv
+
+== Connection ranking, 110,000 scenarios (docs/link_criticality.md, about 1-2 minutes)
+63 links; 40 disconnect the network when closed alone; total daily trips between connected pairs: 853,902
+Top 10 single-link closures by lost daily trips:
+  1. Madrid-Atocha Cercanías - Asamblea de Madrid-Entrevías: 140,852 lost trips (16.5%), 500 pairs cut, 0 extra passenger-min; MC mean when blocked 156,122 lost trips (1840 scenarios)
+  2. Madrid-Atocha Cercanías - Embajadores: 131,497 lost trips (15.4%), 500 pairs cut, 0 extra passenger-min; MC mean when blocked 148,484 lost trips (1825 scenarios)
+  3. Asamblea de Madrid-Entrevías - El Pozo: 121,863 lost trips (14.3%), 459 pairs cut, 0 extra passenger-min; MC mean when blocked 137,070 lost trips (1736 scenarios)
+  4. Vallecas - El Pozo: 109,752 lost trips (12.9%), 416 pairs cut, 0 extra passenger-min; MC mean when blocked 124,759 lost trips (1670 scenarios)
+  5. Embajadores - Laguna: 106,753 lost trips (12.5%), 459 pairs cut, 0 extra passenger-min; MC mean when blocked 122,296 lost trips (1749 scenarios)
+  6. Aluche - Laguna: 95,346 lost trips (11.2%), 416 pairs cut, 0 extra passenger-min; MC mean when blocked 111,915 lost trips (1757 scenarios)
+  7. Vallecas - Santa Eugenia: 88,854 lost trips (10.4%), 371 pairs cut, 0 extra passenger-min; MC mean when blocked 106,183 lost trips (1765 scenarios)
+  8. Madrid-Villaverde Alto - Zarzaquemada: 87,831 lost trips (10.3%), 224 pairs cut, 0 extra passenger-min; MC mean when blocked 106,643 lost trips (1722 scenarios)
+  9. Vicálvaro - Santa Eugenia: 82,348 lost trips (9.6%), 324 pairs cut, 0 extra passenger-min; MC mean when blocked 99,409 lost trips (1735 scenarios)
+ 10. Madrid-Villaverde Alto - Las Margaritas: 82,076 lost trips (9.6%), 171 pairs cut, 0 extra passenger-min; MC mean when blocked 103,393 lost trips (1784 scenarios)
+Top 5 closures that keep the network connected, by extra passenger-minutes:
+     Madrid-Nuevos Ministerios - Madrid-Chamartín-Clara Campoamor: 6,085,730 extra passenger-min (101,429 passenger-hours)
+     Méndez Álvaro P.V. - Delicias: 3,089,190 extra passenger-min (51,486 passenger-hours)
+     Pirámides - Delicias: 2,592,729 extra passenger-min (43,212 passenger-hours)
+     Madrid-Atocha Cercanías - Méndez Álvaro P.V.: 2,238,372 extra passenger-min (37,306 passenger-hours)
+     Madrid-Príncipe Pío - Pirámides: 2,031,286 extra passenger-min (33,855 passenger-hours)
+Wrote results/fc_links/link_criticality.csv
+OK:   python scripts/link_criticality.py --scenarios 110000 --out results/fc_links
+OK:   diff -q results/fc_links/link_criticality.csv docs/link_criticality/link_criticality.csv
+
+== Unit tests
+5 scenarios, 60 stations: input 0.002 s, compute 0.036 s, output 0.000 s -> /tmp/tmpxlkxt0sz/a/
+5 scenarios, 60 stations: input 0.001 s, compute 0.036 s, output 0.000 s -> /tmp/tmpxlkxt0sz/b/
+40 scenarios, 60 stations: input 0.001 s, compute 0.235 s, output 0.000 s -> /tmp/tmpk55xu0c5/sequential/
+sequential: 0.2 s
+40 scenarios, 1 workers (python): startup 0.09 s, compute 0.23 s, total 0.33 s -> /tmp/tmpk55xu0c5/parallel_w1/
+      affinity: pinned=False, 1 workers, 1 distinct CPU sets, CPUs per worker [4]: [(21, 22, 277, 278)]
+PASS  workers=1  (40 scenarios, bit-identical)
+40 scenarios, 2 workers (python): startup 0.11 s, compute 0.12 s, total 0.24 s -> /tmp/tmpk55xu0c5/parallel_w2/
+      affinity: pinned=False, 2 workers, 1 distinct CPU sets, CPUs per worker [4]: [(21, 22, 277, 278), (21, 22, 277, 278)]
+PASS  workers=2  (40 scenarios, bit-identical)
+RESULT: all worker counts match the sequential run
+node fortran job 44723: 4 CPUs = 2 physical cores, 2 workers, 40 scenarios, commit 8fe9fb5-modified
+rep 1 | chunks/worker   1 | pin off | compute 0.12 s | util 0.944 | tail 0.00 s | shared cores 0 | load 49.99
+rep 1 | chunks/worker   1 | pin  on | compute 0.12 s | util 0.971 | tail 0.00 s | shared cores 0 | load 49.99
+rep 1 | chunks/worker   4 | pin off | compute 0.19 s | util 0.982 | tail 0.00 s | shared cores 1 | load 49.99
+rep 1 | chunks/worker   4 | pin  on | compute 0.12 s | util 0.969 | tail 0.00 s | shared cores 0 | load 49.99
+120 scenarios, 60 stations: input 0.001 s, compute 0.697 s, output 0.000 s -> /tmp/tmp2wx5rsxu/seq/
+120 scenarios, 1 workers (python): startup 0.09 s, compute 0.69 s, total 0.79 s -> /tmp/tmp2wx5rsxu/w1/
+120 scenarios, 2 workers (python): startup 0.11 s, compute 0.48 s, total 0.60 s -> /tmp/tmp2wx5rsxu/w2/
+WARNING: 3 workers but only 2 physical cores (4 CPUs). Timings will not show real speedup.
+120 scenarios, 3 workers (python): startup 0.14 s, compute 0.35 s, total 0.50 s -> /tmp/tmp2wx5rsxu/w3/
+30 scenarios, 60 stations: input 0.001 s, compute 0.182 s, output 0.000 s -> /tmp/tmpbjwh02dw/seq/
+3 scenarios, 60 stations: input 0.001 s, compute 0.024 s, output 0.000 s -> /tmp/tmpj52v26er/seq/
+3 scenarios, 5 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.05 s, gather 0.001 s, output 0.000 s, total 0.05 s -> /tmp/tmpj52v26er/mpi/
+40 scenarios, 60 stations: input 0.001 s, compute 0.238 s, output 0.000 s -> /tmp/tmpxm4dvqj8/seq/
+40 scenarios, 1 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.24 s, gather 0.000 s, output 0.000 s, total 0.24 s -> /tmp/tmpxm4dvqj8/mpi1/
+40 scenarios, 2 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.25 s, gather 0.000 s, output 0.000 s, total 0.25 s -> /tmp/tmpxm4dvqj8/mpi2/
+40 scenarios, 3 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.25 s, gather 0.001 s, output 0.000 s, total 0.25 s -> /tmp/tmpxm4dvqj8/mpi3/
+40 scenarios, 5 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.27 s, gather 0.001 s, output 0.000 s, total 0.27 s -> /tmp/tmpxm4dvqj8/mpi5/
+40 scenarios, 8 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.28 s, gather 0.002 s, output 0.000 s, total 0.29 s -> /tmp/tmpxm4dvqj8/mpi8/
+12 scenarios, 3 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.09 s, gather 0.001 s, output 0.000 s, total 0.09 s -> /tmp/tmpwpso2k5f/run/
+12 scenarios, 60 stations: input 0.001 s, compute 0.077 s, output 0.000 s -> /tmp/tmpwpso2k5f/seq/
+6 scenarios, 2 ranks on 1 node(s) (python): input 0.001 s, bcast 0.000 s, compute 0.05 s, gather 0.000 s, output 0.000 s, total 0.05 s -> /tmp/tmpiflytl97/r/
+OK:   python -m unittest tests.test_sequential tests.test_scenarios tests.test_simulation tests.test_parallel tests.test_correctness tests.test_madrid_dataset tests.test_mpi_simulation
+
+FRESH CLONE CHECK: PASSED in 49 s (commit 8fe9fb5, node fortran, job 44723)
