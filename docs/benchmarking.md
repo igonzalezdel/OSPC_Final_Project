@@ -103,4 +103,8 @@ Observations:
 
 The first full sweep (`docs/timings/strong_scaling.csv`, 15 Nov) was submitted without choosing a node. Slurm placed the sequential run on `julia`, 1-4 workers on `fortran` and 8-32 workers on `haskell`. The nodes run at different speeds: the sequential program took 654 s on `julia`, against 604 s on `haskell` in the profiling run and 582 s in the sweep above. A speedup that divides a time from one node by a time from another is not a valid strong-scaling result, so that file is kept only as evidence of the difference between nodes.
 
+## AI use
+
+I wrote this guide with support from Claude (Anthropic), which helped draft the text and explain the node-placement problem in the first sweep. I ran the sweeps, the node-pinning fix and its test on the cluster, and checked the numbers against the timing CSVs and Slurm records.
+
 `slurm/submit_strong_scaling.sh` now takes the node as a 4th argument and pins every job to it with `--nodelist`. The second sweep (`strong_scaling_haskell.csv`) was submitted before that change, but all 35 runs landed on `haskell` (see the `node` column), so it is a valid single-node result. The `git_commit` column records the code version each run used. Node pinning was verified on the cluster on 3 Dec 2026, including the 64-CPU job: see [validation/node_pinning_check.md](validation/node_pinning_check.md).
