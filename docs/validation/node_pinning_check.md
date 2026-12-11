@@ -49,3 +49,7 @@ So every job could run on one physical core per worker (2 hyperthreads each), as
 - **Per-worker CPU pinning is not verified.** `cpus` and `physical_cores` describe the CPU set of the whole job. The worker processes are not pinned to individual cores inside that set, so two workers can still share the two hyperthreads of one core. That is part of the separate task "Investigate pool chunk size, worker utilization and CPU affinity".
 - **The 64-worker hyperthreading configuration** (64 workers on 64 logical CPUs) was not tested, because `benchmark.sh` and `run_benchmark.py` still require 2 CPUs per worker.
 - The timing stages recorded per run are `load_s`, `compute_s`, `write_s`, `pool_startup_s` and `elapsed_s` (see `docs/timing_schema.md`). No other stage is measured.
+
+## AI use
+
+I wrote this check with support from Claude (Anthropic), which helped plan the test and draft the text. I ran the jobs (41956-41962) on the cluster, and the results come from their Slurm and `sacct` records in `node_pinning_evidence.txt`.
