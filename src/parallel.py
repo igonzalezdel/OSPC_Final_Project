@@ -103,9 +103,58 @@ def build_scenario(network, links, seed, number, params):
 _shared = {}
 
 
-def init_worker(network, demand, baseline, links, seed, params, kernel):
-    _shared.update(network=network, demand=demand, baseline=baseline,
-                   links=links, seed=seed, params=params, kernel=kernel)
+def physical_core_masks():
+    """Return allowed logical CPUs grouped by physical core."""
+    if not hasattr(os, "sched_getaffinity"):
+        raise RuntimeError("CPU affinity is not supported on this system.")
+
+    masks = {}
+    for cpu in sorted(os.sched_getaffinity(0)):
+        topology = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
+        try:
+            package = (topology / "physical_package_id").read_text().strip()
+            core = (topology / "core_id").read_text().strip()
+        except OSError as error:
+            raise RuntimeError(
+                f"Cannot read CPU topology for logical CPU {cpu}."
+            ) from error
+
+        masks.setdefault((package, core), []).append(cpu)
+
+    return list(masks.values())
+
+
+def init_worker(network, demand, baseline, links, seed, params, kernel,
+                startup_barrier, cpu_masks=None, pin_cpus=None, counter=None):
+    # Paired comparisons use both logical CPUs belonging to one physical core.
+    if cpu_masks is not None:
+        cpu_mask = cpu_masks.get(timeout=120)
+        os.sched_setaffinity(0, set(cpu_mask))
+
+    # Preserve the original one-logical-CPU pinning option.
+    index = None
+    if counter is not None:
+        with counter.get_lock():
+            index = counter.value
+            counter.value += 1
+
+    if pin_cpus and index is not None and hasattr(os, "sched_setaffinity"):
+        os.sched_setaffinity(0, {pin_cpus[index % len(pin_cpus)]})
+
+    _shared.update(
+        network=network, demand=demand, baseline=baseline,
+        links=links, seed=seed, params=params, kernel=kernel,
+        worker_index=index, startup_barrier=startup_barrier
+    )
+
+
+def current_cpu():
+    """The logical CPU this process is running on right now (Linux), or -1."""
+    try:
+        stat = Path("/proc/self/stat").read_text()
+        return int(stat.rsplit(")", 1)[1].split()[36])  # field 39 of /proc/<pid>/stat
+    except (OSError, IndexError, ValueError):
+        return -1
 
 
 def solve(matrix, kernel):
@@ -116,6 +165,38 @@ def solve(matrix, kernel):
 
 def run_chunk(bounds):
     """Run scenarios start..stop-1 and return one result row per scenario."""
+    return _run_chunk_rows(bounds)
+
+
+def run_chunk_timed(bounds):
+    """Same as run_chunk, plus when and where the chunk ran.
+
+    time.monotonic() uses the system-wide monotonic clock on Linux, so start
+    and end times from different worker processes can be compared with each
+    other and with the main process. The extra work per chunk is two clock
+    reads and two small file reads, so it does not change the timings.
+    """
+    cpu_start = current_cpu()
+    t_start = time.monotonic()
+    rows = _run_chunk_rows(bounds)
+    t_end = time.monotonic()
+    affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
+    stat = {
+        "pid": os.getpid(),
+        "worker_index": _shared.get("worker_index"),
+        "chunk_start": bounds[0],
+        "n_scenarios": bounds[1] - bounds[0],
+        "t_start": t_start,
+        "t_end": t_end,
+        "cpu_start": cpu_start,
+        "cpu_end": current_cpu(),
+        "affinity_size": len(affinity),
+        "affinity": affinity[0] if len(affinity) == 1 else "",
+    }
+    return rows, stat
+
+
+def _run_chunk_rows(bounds):
     start, stop = bounds
     s = _shared
     rows = []
@@ -144,39 +225,131 @@ def make_chunks(n_scenarios, workers, chunks_per_worker):
     return [(int(a), int(b)) for a, b in zip(edges[:-1], edges[1:]) if b > a]
 
 
+def pin_targets(workers):
+    """CPUs to pin workers to: one logical CPU per physical core when there are
+    enough cores, otherwise every logical CPU (for example 64 workers on 64
+    hyperthreads). Only CPUs this process is allowed to use are chosen."""
+    if not hasattr(os, "sched_getaffinity"):
+        return None
+    cpus = sorted(os.sched_getaffinity(0))
+    first_per_core = {}
+    for cpu in cpus:
+        topology = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology")
+        try:
+            key = ((topology / "physical_package_id").read_text().strip(),
+                   (topology / "core_id").read_text().strip())
+        except OSError:
+            return cpus
+        first_per_core.setdefault(key, cpu)
+    one_per_core = sorted(first_per_core.values())
+    return one_per_core if workers <= len(one_per_core) else cpus
+
+
 def run_parallel(network, demand, n_scenarios, workers, seed, params,
-                 kernel="python", chunks_per_worker=4):
-    """Return (rows sorted by scenario, timing dict)."""
-    baseline = solve(network, kernel)  # undisrupted network, once
+                 kernel="python", chunks_per_worker=4, pin=False,
+                 instrument=False, pin_workers=False):
+    """Return sorted scenario rows and timing/worker-affinity information.
+
+    pin: legacy option, one logical CPU per worker.
+    pin_workers: both logical CPUs of one physical core per worker.
+    instrument: include per-chunk timing records.
+    """
+    baseline = solve(network, kernel)
     links = available_links(network)
     if params["max_disruptions"] > len(links):
         raise ValueError("There are not enough available links.")
     chunks = make_chunks(n_scenarios, workers, chunks_per_worker)
 
+    context = mp.get_context("spawn")
+    startup_barrier = context.Barrier(workers)
+    counter = context.Value("i", 0)
+
+    cpu_masks = None
+    cpu_mask_queue = None
+    pin_cpus = pin_targets(workers) if pin and not pin_workers else None
+
+    if pin_workers:
+        cpu_masks = physical_core_masks()
+        if len(cpu_masks) < workers:
+            raise RuntimeError(
+                f"Cannot pin {workers} workers: only {len(cpu_masks)} "
+                "physical cores are available."
+            )
+
+        selected_masks = cpu_masks[:workers]
+        if any(len(mask) != 2 for mask in selected_masks):
+            raise RuntimeError(
+                "Cannot pin workers: each selected physical core must expose "
+                "exactly 2 logical CPUs."
+            )
+
+        cpu_mask_queue = context.Queue()
+        for mask in selected_masks:
+            cpu_mask_queue.put(mask)
+
     t0 = time.perf_counter()
-    pool = mp.get_context("spawn").Pool(
+    pool = context.Pool(
         processes=workers,
         initializer=init_worker,
-        initargs=(network, demand, baseline, links, seed, params, kernel),
+        initargs=(
+            network, demand, baseline, links, seed, params, kernel,
+            startup_barrier, cpu_mask_queue, pin_cpus, counter
+        ),
     )
-    # Tiny task so the start-up cost of the workers is measured on its own
-    pool.map(_ping, range(workers), chunksize=1)
+
+    # Every worker applies its affinity before the barrier releases.
+    worker_affinity = pool.map(_ping, range(workers), chunksize=1)
     startup_s = time.perf_counter() - t0
 
+    task = run_chunk_timed if instrument else run_chunk
+    stats = []
     t0 = time.perf_counter()
+    compute_start_mono = time.monotonic()
     rows = []
+
     with pool:
-        for chunk_rows in pool.imap_unordered(run_chunk, chunks):
+        for result in pool.imap_unordered(task, chunks):
+            if instrument:
+                chunk_rows, stat = result
+                stats.append(stat)
+            else:
+                chunk_rows = result
             rows.extend(chunk_rows)
+
+    compute_end_mono = time.monotonic()
     compute_s = time.perf_counter() - t0
 
-    # Chunks finish in any order; sorting makes the output independent of it
+    if cpu_mask_queue is not None:
+        cpu_mask_queue.close()
+        cpu_mask_queue.join_thread()
+
     rows.sort(key=lambda r: r["scenario"])
-    return rows, {"pool_startup": startup_s, "compute": compute_s, "n_chunks": len(chunks)}
+    timing = {
+        "pool_startup": startup_s,
+        "compute": compute_s,
+        "n_chunks": len(chunks),
+        "pinned": bool(pin_cpus is not None or cpu_mask_queue is not None),
+        "chunks_per_worker": chunks_per_worker,
+        "worker_affinity": sorted(worker_affinity, key=lambda item: item["pid"]),
+    }
+
+    if instrument:
+        timing.update(
+            chunk_stats=stats,
+            compute_start_mono=compute_start_mono,
+            compute_end_mono=compute_end_mono,
+        )
+
+    return rows, timing
 
 
 def _ping(_):
-    return os.getpid()
+    _shared["startup_barrier"].wait(timeout=120)
+    return {
+        "pid": os.getpid(),
+        "logical_cpus": sorted(os.sched_getaffinity(0))
+        if hasattr(os, "sched_getaffinity") else [],
+    }
 
 
 def cpus_and_cores():
@@ -246,6 +419,10 @@ def main(argv=None):
     parser.add_argument("--kernel", choices=["python", "numpy"], default="python",
                         help="Floyd-Warshall used inside each worker (python = same as baseline)")
     parser.add_argument("--chunks-per-worker", type=int, default=4)
+    parser.add_argument("--pin", action="store_true",
+                        help="pin each worker to one logical CPU (Linux)")
+    parser.add_argument("--pin-workers", action="store_true",
+                        help="pin each worker to both logical CPUs of one physical core")
     parser.add_argument("--out", default=None,
                         help="output folder (default results/parallel_w<workers>_<scenarios>)")
     parser.add_argument("--timing-csv", default=None,
@@ -274,7 +451,8 @@ def main(argv=None):
         "max_delay": args.max_delay,
     }
     rows, timing = run_parallel(network, demand, args.scenarios, args.workers,
-                                args.seed, params, args.kernel, args.chunks_per_worker)
+                                args.seed, params, args.kernel, args.chunks_per_worker,
+                                pin=args.pin, pin_workers=args.pin_workers)
 
     n_cpus, n_cores = cpus_and_cores()
 
@@ -290,6 +468,9 @@ def main(argv=None):
         "kernel": args.kernel,
         "workers": args.workers,
         "chunks": timing["n_chunks"],
+        "chunks_per_worker": args.chunks_per_worker,
+        "pinned": timing["pinned"],
+        "worker_affinity": timing["worker_affinity"],
         "seed": args.seed,
         "n_scenarios": args.scenarios,
         "n_stations": int(network.shape[0]),

@@ -1,4 +1,10 @@
 #!/bin/bash
+# AI USE AND REFERENCES
+#
+# This script was developed with assistance from Claude (Anthropic). It follows
+# the structure of slurm/submit_numpy_scaling.sh and submits one MPI job per
+# number of ranks.
+#
 
 # Submit the MPI strong-scaling sweep: one Slurm job per number of ranks.
 # All configurations can be pinned to the same node for fair comparison.

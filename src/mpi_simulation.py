@@ -1,6 +1,9 @@
 # AI USE AND REFERENCES
 #
-# This module was developed with assistance from Claude (Anthropic).
+# This module was originally developed with assistance from Claude
+# (Anthropic). It was later extended with ChatGPT (OpenAI) assistance to
+# record per-rank CPU affinity and additional timing metrics. The author
+# reviewed and tested these changes.
 # AI assistance was used to design the split of scenario numbers between MPI
 # ranks, the gather of the results on rank 0, the timing of communication, and
 # the tests. It reuses the scenario rebuild and the metric code of
@@ -76,7 +79,8 @@ SCHEMA_COLUMNS = [
     "stations", "scenarios", "seed", "repetition", "load_s", "compute_s",
     "write_s", "elapsed_s", "node", "slurm_job_id", "node_load_1m",
 ]
-EXTRA_COLUMNS = ["comm_s", "bcast_s", "gather_s", "compute_min_s", "compute_mean_s",
+EXTRA_COLUMNS = ["comm_s", "bcast_s", "gather_s", "compute_min_s",
+                 "compute_mean_s", "compute_max_s", "cpu_affinity",
                  "nodes", "cpus_per_rank", "kernel"]
 
 
@@ -172,7 +176,11 @@ def run_simulation(comm, args, mpi_info=None):
 
     # --- communication 2: collect the results on rank 0 ---
     t0 = time.perf_counter()
-    gathered = comm.gather((local, local_s, platform.node(), cpus_and_cores()[0]), root=0)
+    affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
+    gathered = comm.gather(
+        (local, local_s, platform.node(), cpus_and_cores()[0], affinity),
+        root=0,
+    )
     comm.Barrier()
     gather_s = time.perf_counter() - t0
 
@@ -227,6 +235,10 @@ def run_simulation(comm, args, mpi_info=None):
         },
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
         "cpus_per_rank": gathered[0][3],
+        "cpu_affinity_per_rank": [
+            {"rank": rank_id, "logical_cpus": item[4]}
+            for rank_id, item in enumerate(gathered)
+        ],
         "python": platform.python_version(),
         "numpy": np.__version__,
         "mpi": mpi_info or {},
@@ -288,6 +300,8 @@ def timing_row(summary, repetition):
         "gather_s": round(t["gather"], 4),
         "compute_min_s": round(summary["compute_per_rank_s"]["min"], 4),
         "compute_mean_s": round(summary["compute_per_rank_s"]["mean"], 4),
+        "compute_max_s": round(summary["compute_per_rank_s"]["max"], 4),
+        "cpu_affinity": json.dumps(summary["cpu_affinity_per_rank"]),
         "nodes": len(summary["nodes"]),
         "cpus_per_rank": summary["cpus_per_rank"],
         "kernel": summary["kernel"],

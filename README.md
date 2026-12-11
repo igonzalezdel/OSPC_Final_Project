@@ -15,6 +15,22 @@ The project has two objectives:
 
 The main workload parameter is the number of simulated scenarios. This allows us to run small correctness tests before moving to larger performance experiments.
 
+### Final results at a glance
+
+All runs on the `haskell` node, 110,000 scenarios, seed 42, five repetitions per configuration (medians). Speedups compare like with like against the sequential baseline (job 43417: compute 658.23 s, elapsed 658.50 s).
+
+| Configuration | Compute time (s) | Speedup | Efficiency per physical core |
+|---|---:|---:|---:|
+| Sequential Python, 1 core | 658.23 | 1.0x | 100% |
+| Multiprocessing, 32 workers (one physical core each) | 21.79 | 30.2x | 94.4% |
+| MPI, 32 ranks | 21.79 | 30.2x | 94.4% |
+| Multiprocessing, 64 workers on 32 cores (SMT) | 17.77 | 37.1x | 116% |
+| MPI, 64 ranks on 32 cores (SMT) | 17.99 | 36.6x | 114% |
+| NumPy kernel, 1 worker (elapsed) | 33.25 | 19.8x | |
+| NumPy kernel, 32 workers (elapsed) | 3.02 | 218x | |
+
+Every parallel version gives the same scenario results as the sequential program (Section 9). Details: [paired MPI/multiprocessing results](docs/paired_mpi_multiprocessing_results.md), [NumPy results](docs/numpy_scaling.md), [technical documentation index](docs/README.md).
+
 ## 2. Dataset and Simulation
 
 ### Dataset
@@ -96,12 +112,14 @@ OSPC_Final_Project/
 │   ├── sequential.py          # Sequential Floyd-Warshall
 │   ├── numpy_version.py       # NumPy-vectorized Floyd-Warshall
 │   ├── simulation.py          # Sequential Monte Carlo simulation
-│   └── parallel.py            # Multiprocessing simulation
+│   ├── parallel.py            # Multiprocessing simulation (Python or NumPy kernel)
+│   └── mpi_simulation.py      # MPI (mpi4py) simulation
 ├── slurm/                     # HPC job submission scripts
 ├── scripts/                   # Validation and benchmarking utilities
 ├── tests/                     # Correctness tests
 ├── docs/                      # Technical documentation and evidence
 ├── report.md                  # Working notes on individual contributions
+├── requirements.txt           # Python packages (for use outside the cluster)
 └── README.md
 ```
 
@@ -137,7 +155,11 @@ Load the scientific Python environment:
 ```bash
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash
 module load SciPy-bundle/2023.11-gfbf-2023b
+module load mpi4py/3.1.5-gompi-2023b       # only for the MPI version
+module load matplotlib/3.8.2-gfbf-2023b    # only for the plot scripts
 ```
+
+Outside the cluster, `pip install -r requirements.txt` installs the same packages (mpi4py also needs an MPI library such as OpenMPI).
 
 Verify that the required libraries are available:
 
@@ -303,7 +325,7 @@ The script is configured to write:
 - Timing records to `results/timings_multiprocessing.csv`
 - Slurm output to `parallel_run_JOB_ID.out`
 
-This specific parallel Slurm command has not yet been included in our verified checkpoint tests.
+This script is for small example runs. The final benchmarks used `slurm/paired_comparison.sh` (multiprocessing and MPI in the same job) and `slurm/benchmark.sh`; see Section 8.
 
 ## 7. Understanding the Output Files
 
@@ -342,105 +364,70 @@ The five-scenario examples above are intended for correctness and reproducibilit
 
 ### Sequential baseline and profiling
 
-Our existing baseline profiling selected **100,000 scenarios** as the full-scale workload.
+Profiling a preliminary run of 100,000 scenarios (603.7 s, 99% CPU use, peak memory 5.53 GiB) showed that the workload is CPU-bound and that Floyd–Warshall takes 98.7% of the profiled time ([docs/profiling/profiling.md](docs/profiling/profiling.md)).
 
-The recorded sequential execution took approximately **603.7 seconds (10 minutes and 4 seconds)**, with peak resident memory of **5.53 GiB**.
+The final workload is **110,000 scenarios**. Five one-core runs on `haskell` (job 43417, commit `9e6ff7e`) took a median of **658.50 s elapsed** (range 654.75–693.46 s) and **658.23 s compute**, so every run is above the required 10 minutes ([validation report](docs/validation/sequential_workload_validation_43417.md), [data](docs/timings/final_sequential_validation.csv)).
 
-Profiling showed that shortest-path computation dominates runtime, making the measured workload primarily CPU-bound.
+### Final strong scaling: multiprocessing and MPI (1–64 workers)
 
-The methodology and results are documented in [docs/profiling/profiling.md](docs/profiling/profiling.md).
+Multiprocessing and MPI were measured **inside the same Slurm job** for each worker count, alternating their order over five repetitions, so both saw the same node and load. Up to 32 workers each worker had one whole physical core (2 logical CPUs, pinned); at 64 workers each had one logical CPU, so two workers share each of the 32 physical cores (simultaneous multithreading, SMT).
 
-### Strong and weak scaling
+| Workers | MP compute (s) | MPI compute (s) | MP speedup | MPI speedup | MP efficiency | MPI efficiency |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 661.70 | 663.78 | 0.99x | 0.99x | 99.5% | 99.2% |
+| 2 | 332.47 | 332.09 | 1.98x | 1.98x | 99.0% | 99.1% |
+| 4 | 167.33 | 171.18 | 3.93x | 3.85x | 98.3% | 96.1% |
+| 8 | 84.22 | 84.47 | 7.82x | 7.79x | 97.7% | 97.4% |
+| 16 | 42.41 | 42.99 | 15.52x | 15.31x | 97.0% | 95.7% |
+| 32 | 21.79 | 21.79 | 30.21x | 30.20x | 94.4% | 94.4% |
+| 64 (SMT) | 17.77 | 17.99 | 37.05x | 36.59x | 115.8% | 114.4% |
 
-For **strong scaling**, we keep the number of scenarios fixed and increase the number of workers:
+Efficiency is per physical core, so at 64 workers it divides by 32: values above 100% show the extra throughput of SMT (about 23% more work than 32 workers), not superlinear scaling per worker.
 
-`1, 2, 4, 8, 16, 32`
+![Compute speedup, multiprocessing and MPI](docs/plots/paired_compute_speedup.png)
 
-We measure execution time, speedup, parallel efficiency, and variation between repetitions.
+- Full analysis: [docs/paired_mpi_multiprocessing_results.md](docs/paired_mpi_multiprocessing_results.md)
+- Summary and per-repetition data: [paired_campaign_summary.csv](docs/timings/paired_campaign_summary.csv), [paired_campaign_repetitions.csv](docs/timings/paired_campaign_repetitions.csv)
+- Original per-job CSVs and Slurm logs: [docs/timings/paired_raw/](docs/timings/paired_raw/), [docs/validation/paired_logs/](docs/validation/paired_logs/)
 
-For **weak scaling**, we increase the number of scenarios proportionally to the worker count and examine how execution time changes.
+### NumPy vectorization
 
-Our official measurements must:
+Replacing two of the three Floyd–Warshall loops with NumPy operations makes one worker about **20x faster** than sequential Python. With 32 workers the whole workload takes about 3 s (**218x** in elapsed time), but at that size pool start-up (1.35 s) is as long as the computation, so efficiency drops to 34%. See [docs/numpy_scaling.md](docs/numpy_scaling.md).
 
-- Run through Slurm batch jobs
-- Include at least five repetitions per configuration
-- Report the median and variation between runs
-- Separate computation time from input and output time
-- Record the compute node, Slurm job ID, and node load
-- Account for relevant overhead and resource limitations
+### MPI version
 
-The timing-data specification is documented in [docs/timing_schema.md](docs/timing_schema.md).
+`src/mpi_simulation.py` splits the scenario IDs into contiguous blocks, one per rank; rank 0 broadcasts the data and gathers the results. Gathering takes under 0.008 s at every rank count. See [docs/README_mpi.md](docs/README_mpi.md) and the comparison above.
 
-### Benchmark integration and scaling results
+### Weak scaling
 
-The benchmarking pipeline uses `scripts/run_benchmark.py` to collect timing measurements and `scripts/validate_timings.py` to check the resulting CSV files. Slurm scripts in `slurm/` coordinate benchmark execution and repetitions.
+With about 3,125 scenarios per worker (1 worker = 3,125 scenarios, 32 workers = 100,000), run time stays flat from 1 to 2 workers, rises by about 24% at 4 workers and then stays almost flat up to 32 workers (efficiency 0.75 at 32). These runs (30 Nov) were made before CPU pinning was introduced and with only about 19 s of work per worker. See [docs/weak_scaling.md](docs/weak_scaling.md).
 
-The first strong-scaling experiment was completed using 100,000 scenarios on the `haskell` HPC node, with five repetitions for each worker configuration (1, 2, 4, 8, 16, and 32 workers).
+### Chunk size and CPU affinity (Experiment E)
 
-Using the one-worker multiprocessing median as the baseline:
+Without pinning, the operating system sometimes placed two workers on the same physical core, which slowed both. Pinning each worker to its own core made compute 1.22–1.38x faster at 8–32 workers, while changing the chunk size from 4 to 64 chunks per worker changed it by less than 5%. The final benchmarks therefore pin workers and keep 4 chunks per worker. See [docs/chunk_affinity_experiment.md](docs/chunk_affinity_experiment.md).
 
-- **1 worker:** 590.58 seconds
-- **32 workers:** 24.70 seconds
-- **Speedup at 32 workers:** 23.91×
-- **Parallel efficiency at 32 workers:** approximately 74.7%
+### Which connections matter most
 
-Scaling is close to ideal at 2 and 4 workers, with decreasing efficiency at higher worker counts.
+Closing each of the 63 connections on its own, 40 cut part of the network. The two approaches to Madrid-Atocha (from Asamblea de Madrid-Entrevías and from Embajadores) are the most critical: each closure cuts about 16% of the 853,902 daily trips. In the central section closures rarely cut stations but cause long detours, led by Nuevos Ministerios – Chamartín (about 100,000 extra passenger-hours per day). See [docs/link_criticality.md](docs/link_criticality.md); reproduce with `python scripts/link_criticality.py --scenarios 110000 --out docs/link_criticality` (about 1 minute).
 
-**Results and reproducibility:**
+### How to reproduce the final benchmarks
 
-- [Strong-scaling plots](docs/plots/strong_scaling_elapsed_s.png)
-- [Scaling summary CSV](docs/plots/strong_scaling_elapsed_s.csv)
-- [Raw HPC timing measurements](docs/timings/strong_scaling_haskell.csv)
-- [Benchmark methodology](docs/benchmarking.md)
-- [Plotting script](scripts/plot_scaling.py)
-
-To reproduce the plots from the existing measurements:
-
-```bash
-python scripts/plot_scaling.py docs/timings/strong_scaling_haskell.csv --scenarios 100000 --kernel python --baseline multiprocessing
-```
-
-The figures use the verified single-node dataset. The older `docs/timings/strong_scaling.csv` contains measurements from different nodes and should not be used for the final scaling comparison.
-
-### How the strong-scaling sweep was submitted
-
-The sweep in `docs/timings/strong_scaling_haskell.csv` consists of seven Slurm jobs (sequential reference, plus 1, 2, 4, 8, 16 and 32 workers), each running five repetitions of one configuration. The seven jobs were Slurm jobs 30693–30699, all from git commit `05edb4e`.
-
-To submit a new sweep from the repository root on the cluster:
-
-1. Choose a **new CSV file name for every sweep**, for example with the date. `scripts/run_benchmark.py` appends one row per run to the file it is given, so reusing an existing file (such as `strong_scaling_haskell.csv`) mixes old and new rows and duplicates results. Pass the node as the fourth argument so all seven jobs request the same node:
-
-   ```bash
-   CSV=results/timings/strong_scaling_$(date +%Y%m%d_%H%M).csv
-   bash slurm/submit_strong_scaling.sh 100000 5 "$CSV" haskell
-   ```
-
-2. `submit_strong_scaling.sh` only **submits** the seven jobs and returns at once; the jobs then wait in the queue and run on their own. Wait until all seven have finished before validating:
-
-   ```bash
-   squeue -u "$USER"
-   sacct -u "$USER" --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
-   ```
-
-   Repeat `squeue` until no `railway_benchmark` job is listed, then check with `sacct` that all seven show `COMPLETED` and exit code `0:0`. At 100,000 scenarios the slowest jobs (sequential and 1 worker) run five repetitions of about 10 minutes each, so they take about 50 minutes, plus queue time.
-
-3. Only then validate the timing file (use the same `$CSV`; in a new terminal, type its name again):
-
-   ```bash
-   python scripts/validate_timings.py "$CSV" --min-reps 5
-   ```
-
-   Validating while jobs are still running reports missing repetitions, because their rows have not been written yet.
-
-**Node selection.** The nodes run at different speeds, so all jobs of one sweep must run on the same node; a sweep spread over several nodes is not a valid strong-scaling result (this is what happened to the older `docs/timings/strong_scaling.csv`). Node selection is **implemented in the script on `main`**: `slurm/submit_strong_scaling.sh` takes the node as an optional fourth argument and forwards it to each of the seven `sbatch` submissions as `--nodelist`. Without the fourth argument, Slurm may place the jobs on different nodes.
-
-This option **has not yet been independently verified by running a new HPC job**. The existing 35-row dataset `docs/timings/strong_scaling_haskell.csv` is still valid (all 35 rows record `node = haskell`), and checking the `node` column of the timing CSV after every sweep remains a sensible check.
-
-As an optional alternative, a single configuration can also be submitted manually with an explicit node and the same new CSV for the whole sweep, for example:
+From the repository root on the cluster. Run one job at a time from an account (see Troubleshooting):
 
 ```bash
 mkdir -p logs
-sbatch --nodelist=haskell --cpus-per-task=16 slurm/benchmark.sh multiprocessing 8 100000 5 "$CSV"
+# Multiprocessing and MPI, same job: 2 CPUs per worker for 1-32 workers
+sbatch --nodelist=haskell --cpus-per-task=64 slurm/paired_comparison.sh 32 110000 5
+# 64 workers on 64 logical CPUs (32 physical cores)
+sbatch --nodelist=haskell --cpus-per-task=64 slurm/paired_comparison.sh 64 110000 5
+```
+
+Rebuild the summary tables and plots from the archived CSVs (no new cluster run needed):
+
+```bash
+module load matplotlib/3.8.2-gfbf-2023b
+python scripts/analyze_paired_comparison.py      # reads docs/timings/paired_raw/
+python scripts/plot_paired_comparison.py
 ```
 
 ### Where to find the loading, computation and writing times
@@ -463,55 +450,38 @@ The assignment requires computation to be timed separately from loading the data
 
 ### Serial fraction (Amdahl's law)
 
-The serial fraction is estimated with two methods in [docs/serial_fraction_estimate.md](docs/serial_fraction_estimate.md):
+From the final speedups, the Karp–Flatt effective serial fraction e = (1/S − 1/p) / (1 − 1/p) is about **0.2%** at 16–32 workers (0.21% and 0.19% for multiprocessing). Profiling estimated that 0.54% of the sequential run is spent outside the shortest-path and metric computation (loading, scenario generation and writing), but scenario generation also runs in parallel in the parallel versions, so it is not part of their serial fraction. Above 32 workers the formula no longer applies, because the 64 workers share 32 physical cores.
 
-- **Profile-based proxy:** 0.54% of the sequential run is spent outside the computation (loading, scenario generation and writing).
-- **Effective Amdahl fraction** calculated from the measured speedups: 3.53% at 8 workers, 1.94% at 16 and 1.09% at 32.
+The earlier estimates in [docs/serial_fraction_estimate.md](docs/serial_fraction_estimate.md) (1.09% at 32 workers) come from the preliminary November sweep below, which ran without CPU pinning. To reproduce them: `python scripts/estimate_serial_fraction.py`.
 
-The two numbers measure different things and should not be treated as equal. The effective fraction changes with the worker count, so it is not one constant serial fraction. To reproduce the calculation:
+### Preliminary strong scaling (November 17 checkpoint)
+
+The first sweep (100,000 scenarios, Slurm jobs 30693–30699, commit `05edb4e`, no CPU pinning) reached 23.9x and about 74.7% efficiency at 32 workers against the one-worker pool. The lower efficiency than in the final campaign is explained by the affinity problem found in Experiment E. Data and plots: [strong_scaling_haskell.csv](docs/timings/strong_scaling_haskell.csv), [plot](docs/plots/strong_scaling_elapsed_s.png), [benchmark methodology](docs/benchmarking.md). The older `docs/timings/strong_scaling.csv` mixes nodes and must not be used.
+
+To submit a new sweep of this kind, use a new CSV name for every sweep (the runner appends rows) and give the node so all jobs run on the same one:
 
 ```bash
-python scripts/estimate_serial_fraction.py
+CSV=results/timings/strong_scaling_$(date +%Y%m%d_%H%M).csv
+bash slurm/submit_strong_scaling.sh 100000 5 "$CSV" haskell
+# when squeue shows no railway_benchmark job left:
+python scripts/validate_timings.py "$CSV" --min-reps 5
 ```
-
-### What the November 17 checkpoint verifies, and what it does not
-
-**Verified for the checkpoint:**
-
-- The small sequential and two-worker multiprocessing runs give identical results (Section 5).
-- The sequential simulation runs correctly through Slurm (Section 6).
-- The strong-scaling sweep: 35 runs on one node, five repetitions per configuration, validated with `scripts/validate_timings.py`.
-- The plot, the summary CSV and the serial-fraction estimates can be regenerated from the committed timing CSV with the commands above.
-
-**Not yet verified (planned before the final submission):**
-
-- Running the whole pipeline on the cluster from a fresh clone of the repository.
-- Weak scaling.
-- A second parallel approach and the MPI version.
-- HPC smoke-test verification of the already implemented node-selection option.
-
-For additional implementation details, experiments, and validation evidence, see the [technical documentation index](docs/README.md).
 
 ## 9. Validation and Reproducibility
 
-Our November 15, 2026 checkpoint verified:
+Every parallel version is compared with the sequential program on the same data and seed: integer results must match exactly, and extra delay within a relative 1e-9 / absolute 1e-6 passenger-minute tolerance. All checks below were bit-identical.
 
-- Sequential simulation execution
-- Two-worker multiprocessing execution
-- Identical sequential and multiprocessing results
-- Successful sequential execution through Slurm
-- Identical results between direct and Slurm execution
+| Check | Configurations | Evidence |
+|---|---|---|
+| Multiprocessing, Python kernel | 1–64 workers | [final_equivalence_check.md](docs/validation/final_equivalence_check.md) (jobs 42344, 42347), [ht64_equiv_42437.out](docs/ht64_equiv_42437.out) |
+| Multiprocessing, NumPy kernel | 1–32 workers | jobs 42348, 42962 ([numpy_equiv_42962.out](docs/validation/numpy_equiv_42962.out)) |
+| MPI | 1–32 ranks; 64 ranks | [mpi_equivalence_42255.log](docs/validation/mpi_equivalence_42255.log); [mpi_equivalence_64ranks_43864.out](docs/validation/mpi_equivalence_64ranks_43864.out) |
+| Final pool settings (pinned, 4 chunks per worker) | 1–32 workers | `docs/validation/final_pool_config_check.md` (jobs 43856, 43857) |
+| Unit tests | `python -m pytest -q` | `tests/` |
 
-The supporting files are available in:
+**Fresh-clone check.** `slurm/fresh_clone_check.sh` clones the repository into a new folder, runs the tests, the sequential, multiprocessing, NumPy and MPI versions on a small workload, compares their outputs and rebuilds the figures from the committed CSVs ([guide](docs/fresh_clone_guide.md)).
 
-- [Checkpoint validation report](docs/validation/checkpoint_smoke_test.md)
-- [Slurm execution log](docs/validation/baseline_run_30332.out)
-
-Generated `results/` and `logs/` directories are excluded from Git. Some Slurm scripts also create logs in the repository root, so these files should be reviewed before staging changes.
-
-For the final submission, we will preserve the required raw timing CSVs, plotting code, and experimental scripts in GitHub rather than relying on local HPC outputs.
-
-**Final reproducibility check:** Once the benchmarking pipeline is complete, we will test the entire workflow from a fresh repository clone on the HPC cluster and update this README with the verified commands and output locations.
+Generated `results/` and `logs/` directories are excluded from Git. The raw timing CSVs, logs, plotting code and Slurm scripts behind every reported number are committed under `docs/`, `scripts/` and `slurm/`.
 
 ## 10. Troubleshooting
 
@@ -523,6 +493,9 @@ For the final submission, we will preserve the required raw timing CSVs, plottin
 | Warning about insufficient physical cores | Check the Slurm CPU allocation relative to the worker count |
 | JupyterLab server stops or restarts | Reopen the terminal, return to the repository, and reload the module |
 | Benchmark runner cannot be found | Confirm that the required benchmarking code has been merged into the current branch |
+| `ModuleNotFoundError: No module named 'matplotlib'` | `module load matplotlib/3.8.2-gfbf-2023b` |
+| A 64-CPU job stays `PENDING` | The account is at its CPU limit; check `squeue -u $USER -o "%i %T %R"` for the reason |
+| Workers crash at start-up with `FileNotFoundError` in `SemLock._rebuild` and the pool keeps restarting them | The pool's semaphore files in `/dev/shm` were removed, most likely by the cleanup that runs when another job of the same account ends on the node. Run one job at a time per account and resubmit |
 
 
 ## AI USE AND REFERENCES
@@ -549,6 +522,10 @@ I used Claude to understand the existing benchmark scripts and timing files, che
 I also checked the README commands, links and figures against the repository and the committed timing CSV.
 
 Prompts included requests to compare the README with `slurm/submit_strong_scaling.sh`, `docs/benchmarking.md` and `docs/timings/strong_scaling_haskell.csv`, document where the loading, computation and writing times are recorded, link the serial-fraction analysis, and separate what the November 17 checkpoint verifies from what is still planned. After Alexandra's review on 17 Nov, I also used Claude to update the sweep instructions (a new CSV per sweep, and waiting for all jobs before validating), and to update the node-selection text after Iñigo's fix to the submit script.
+
+**Final results update (December 2026)**
+
+The final-results sections (results at a glance, Sections 8 and 9, and the new troubleshooting rows) were drafted with assistance from Claude (Anthropic, https://claude.ai), from the committed timing CSVs and validation logs. Every number was copied from `docs/timings/paired_campaign_summary.csv`, `docs/timings/final_sequential_validation.csv`, `docs/timings/final_numpy_scaling_v2.csv` or the linked documents, and the team checked the text and links against the repository before merging.
 
 **References**
 

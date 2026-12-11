@@ -13,3 +13,6 @@ results/
 
 # Slurm job logs
 logs/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,64 @@
+rank,link,from,to,disconnected_pairs,lost_trips,extra_delay_min,mc_scenarios_blocked,mc_mean_lost_trips_when_blocked,mc_mean_extra_delay_min_when_blocked
+1,4,Madrid-Atocha Cercanías,Asamblea de Madrid-Entrevías,500,140852,0.0,1840,156121.54,615680.85
+2,3,Madrid-Atocha Cercanías,Embajadores,500,131497,0.0,1825,148483.66,614759.12
+3,37,Asamblea de Madrid-Entrevías,El Pozo,459,121863,0.0,1736,137069.54,591164.16
+4,30,Vallecas,El Pozo,416,109752,0.0,1670,124759.16,636717.32
+5,32,Embajadores,Laguna,459,106753,0.0,1749,122295.91,643122.89
+6,23,Aluche,Laguna,416,95346,0.0,1757,111914.9,627309.73
+7,31,Vallecas,Santa Eugenia,371,88854,0.0,1765,106182.89,652970.71
+8,15,Madrid-Villaverde Alto,Zarzaquemada,224,87831,0.0,1722,106642.76,702131.22
+9,42,Vicálvaro,Santa Eugenia,324,82348,0.0,1735,99409.19,695906.04
+10,16,Madrid-Villaverde Alto,Las Margaritas,171,82076,0.0,1784,103393.17,718973.84
+11,11,Madrid-Chamartín-Clara Campoamor,Fuencarral,324,72526,0.0,1776,94054.47,699108.8
+12,33,Leganés,Zarzaquemada,171,71816,0.0,1740,91465.57,682939.92
+13,24,Aluche,Las Águilas,371,71811,0.0,1782,89220.47,675724.03
+14,20,Getafe-Centro,Las Margaritas,116,68051,0.0,1740,89370.08,739769.71
+15,27,Universidad-Cantoblanco,Fuencarral,275,66368,0.0,1751,87053.4,690957.08
+16,40,Coslada,Vicálvaro,275,66110,0.0,1763,85777.6,654929.19
+17,60,Cuatro Vientos,Las Águilas,324,65333,0.0,1808,83421.46,702439.96
+18,61,Cuatro Vientos,San José de Valderas,275,57915,0.0,1731,76829.75,649758.18
+19,43,Alcorcón,San José de Valderas,224,51742,0.0,1772,71659.78,688717.63
+20,39,Coslada,Torrejón de Ardoz,224,49898,0.0,1801,69376.02,726226.51
+21,34,Leganés,La Serna-Fuenlabrada,116,49571,0.0,1649,71276.01,731135.94
+22,38,Madrid-Villaverde Bajo,El Casar,275,47957,0.0,1774,70358.72,666533.69
+23,18,Parla,Getafe-Centro,59,39516,0.0,1790,60881.26,705183.32
+24,44,Alcorcón,Las Retamas,171,39423,0.0,1762,61105.15,673909.3
+25,55,El Casar,Pinto,224,37648,0.0,1731,59115.73,731458.03
+26,41,Torrejón de Ardoz,La Garena,171,37198,0.0,1769,58618.11,694841.52
+27,19,Fuenlabrada,La Serna-Fuenlabrada,59,34283,0.0,1742,55545.05,792842.24
+28,22,Alcalá de Henares,La Garena,116,33797,0.0,1748,54146.67,746917.01
+29,29,Móstoles,Las Retamas,116,33755,0.0,1771,53243.83,773051.22
+30,49,Valdemoro,Pinto,171,28615,0.0,1747,50417.06,770949.65
+31,26,Universidad-Cantoblanco,Valdelasfuentes,116,24684,0.0,1711,46575.87,739959.27
+32,25,Universidad-Cantoblanco,Tres Cantos,116,22060,0.0,1787,47445.17,734421.7
+33,50,Valdemoro,Ciempozuelos,116,17819,0.0,1814,42035.02,731327.24
+34,48,Villalba de Guadarrama,Pinar de las Rozas,59,13985,0.0,1691,36588.06,779015.29
+35,54,Alcobendas-San Sebastián de los Reyes,Valdelasfuentes,59,12986,0.0,1773,35508.25,759077.39
+36,56,Aranjuez,Ciempozuelos,59,11596,0.0,1754,34091.44,757430.88
+37,10,Madrid-Chamartín-Clara Campoamor,Fuente de la Mora,59,11089,0.0,1767,36331.7,805099.73
+38,21,Alcalá de Henares,Guadalajara,59,9086,0.0,1756,32325.85,761756.98
+39,28,Móstoles,Móstoles-El Soto,59,7957,0.0,1798,31394.19,739563.69
+40,47,Tres Cantos,Colmenar Viejo,59,7606,0.0,1718,30665.5,807087.68
+41,7,Madrid-Nuevos Ministerios,Madrid-Chamartín-Clara Campoamor,0,0,6085730.5,1782,41025.41,6305752.62
+42,12,Méndez Álvaro P.V.,Delicias,0,0,3089189.5,1784,30942.32,3443164.82
+43,46,Pirámides,Delicias,0,0,2592729.0,1691,29677.52,2985776.66
+44,1,Madrid-Atocha Cercanías,Méndez Álvaro P.V.,0,0,2238371.5,1789,24168.22,3483946.57
+45,36,Madrid-Príncipe Pío,Pirámides,0,0,2031285.5,1791,29309.84,2477259.85
+46,35,Madrid-Príncipe Pío,Aravaca,0,0,905619.5,1762,28935.6,1458749.5
+47,9,Madrid-Chamartín-Clara Campoamor,Madrid-Ramón y Cajal,0,0,696616.5,1775,29340.62,1322017.96
+48,0,Madrid-Atocha Cercanías,Sol,0,0,607429.0,1796,25372.27,1786986.71
+49,5,Madrid-Atocha Cercanías,Madrid-Villaverde Bajo,0,0,474977.0,1744,32942.17,1397317.08
+50,45,Aravaca,Pozuelo,0,0,472832.0,1682,30041.1,1053441.91
+51,2,Madrid-Atocha Cercanías,Madrid-Recoletos,0,0,438157.0,1711,24837.83,1593582.92
+52,14,Madrid-Villaverde Alto,Madrid-Villaverde Bajo,0,0,384957.0,1736,32601.02,1352009.1
+53,13,Méndez Álvaro P.V.,Doce de Octubre,0,0,361079.5,1672,29125.93,1190649.26
+54,57,Orcasitas,Doce de Octubre,0,0,289584.0,1780,28410.57,1167459.8
+55,17,Madrid-Villaverde Alto,Puente Alcocer,0,0,259566.0,1755,28551.91,1119452.87
+56,51,Puente Alcocer,Orcasitas,0,0,249435.5,1772,28733.75,1147585.99
+57,8,Madrid-Nuevos Ministerios,Madrid-Recoletos,0,0,245164.0,1803,24645.71,1357893.16
+58,58,Pozuelo,Majadahonda,0,0,237994.0,1742,30137.17,829957.46
+59,59,Majadahonda,Las Rozas,0,0,214659.0,1774,29401.68,789514.21
+60,62,Las Rozas,Pinar de las Rozas,0,0,131258.5,1761,24811.61,948013.24
+61,6,Madrid-Nuevos Ministerios,Sol,0,0,56824.5,1754,24426.83,1155749.21
+62,53,Madrid-Ramón y Cajal,Pinar de las Rozas,0,0,30421.0,1693,25125.47,784424.2
+63,52,Madrid-Ramón y Cajal,Las Rozas,0,0,5696.5,1792,23553.42,800785.68

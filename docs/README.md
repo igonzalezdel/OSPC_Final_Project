@@ -57,6 +57,10 @@ These resources document the checks performed to verify that the implementations
 | Document | Description |
 |---|---|
 | [Checkpoint Validation](validation/checkpoint_smoke_test.md) | Records small-scale sequential and multiprocessing equivalence checks and successful Slurm execution evidence. |
+| [Paired MPI and Multiprocessing Comparison](paired_mpi_multiprocessing_results.md) | Compares MPI and multiprocessing in the same Slurm job at 110,000 scenarios: compute time, speedup, efficiency and communication. |
+| [MPI Implementation](README_mpi.md) | Describes the MPI version: ranks, scenario partitioning, broadcast and gather, and how to run it. |
+| [Experiment Matrix](experiment_matrix_nov30.md) | Lists the final HPC experiments planned for the report. |
+| [Running from a Fresh Clone](fresh_clone_guide.md) | Steps and an automatic script to check that the project runs from a new clone on the cluster. |
 | [Project Tests](../tests/) | Contains tests for the simulation, data, scenarios, and parallel implementation. |
 
 ## 4. Repository Navigation

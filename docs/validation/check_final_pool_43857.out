@@ -1,0 +1,10 @@
+node: haskell   job: 43857   cpus: 64   scenarios: 500   workers: 32
+commit: a5cf4c7   seed: 42   kernel: python   chunks/worker: 4   pinning: --pin-workers
+date (UTC): 2026-12-08T13:39:08Z   node load: 11.40
+500 scenarios, 60 stations: input 0.002 s, compute 2.963 s, output 0.001 s -> /tmp/tmpldz7hfh1/sequential/
+sequential: 3.0 s
+500 scenarios, 32 workers (python): startup 6.97 s, compute 0.12 s, total 7.11 s -> /tmp/tmpldz7hfh1/parallel_w32/
+      workers=32 affinity: 37+293 38+294 39+295 40+296 41+297 42+298 43+299 44+300 45+301 46+302 47+303 48+304 49+305 50+306 51+307 52+308 53+309 54+310 55+311 56+312 57+313 58+314 59+315 60+316 61+317 62+318 63+319 64+320 65+321 66+322 67+323 68+324
+PASS  workers=32  (500 scenarios, 4 chunks/worker, pinned to physical cores, bit-identical)
+RESULT: all worker counts match the sequential run
+exit code: 0

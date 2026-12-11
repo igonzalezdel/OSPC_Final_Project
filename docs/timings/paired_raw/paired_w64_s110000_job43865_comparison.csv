@@ -1,0 +1,11 @@
+timestamp_utc,implementation,git_commit,dataset,kernel,allocated_cpus,workers,scenarios,seed,repetition,external_wall_s,node,slurm_job_id,node_load_before,node_load_after,return_code
+2026-12-08T13:58:12.350196+00:00,multiprocessing,8840ac8,data/madrid_cercanias,python,64,64,110000,42,1,21.0171,haskell,43865,46.13,52.41,0
+2026-12-08T13:58:33.368315+00:00,mpi,8840ac8,data/madrid_cercanias,python,64,64,110000,42,1,33.737,haskell,43865,52.41,71.47,0
+2026-12-08T13:59:07.106529+00:00,mpi,8840ac8,data/madrid_cercanias,python,64,64,110000,42,2,32.184,haskell,43865,71.47,81.5,0
+2026-12-08T13:59:39.291724+00:00,multiprocessing,8840ac8,data/madrid_cercanias,python,64,64,110000,42,2,20.3688,haskell,43865,81.5,82.04,0
+2026-12-08T13:59:59.661330+00:00,multiprocessing,8840ac8,data/madrid_cercanias,python,64,64,110000,42,3,20.2216,haskell,43865,82.04,78.55,0
+2026-12-08T14:00:19.883688+00:00,mpi,8840ac8,data/madrid_cercanias,python,64,64,110000,42,3,34.7897,haskell,43865,78.55,82.95,0
+2026-12-08T14:00:54.674428+00:00,mpi,8840ac8,data/madrid_cercanias,python,64,64,110000,42,4,34.9954,haskell,43865,82.95,86.39,0
+2026-12-08T14:01:29.670778+00:00,multiprocessing,8840ac8,data/madrid_cercanias,python,64,64,110000,42,4,21.1074,haskell,43865,86.39,81.43,0
+2026-12-08T14:01:50.778782+00:00,multiprocessing,8840ac8,data/madrid_cercanias,python,64,64,110000,42,5,20.8633,haskell,43865,81.43,85.85,0
+2026-12-08T14:02:11.642625+00:00,mpi,8840ac8,data/madrid_cercanias,python,64,64,110000,42,5,36.3576,haskell,43865,85.85,87.18,0

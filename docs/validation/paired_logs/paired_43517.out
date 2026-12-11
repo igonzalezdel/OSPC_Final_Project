@@ -1,0 +1,63 @@
+Job ID: 43517
+Node: haskell
+Allocated tasks: 1
+Allocated CPUs per task: 64
+Workers/ranks: 32
+Scenarios: 110000
+Repetitions: 5
+Date (UTC): 2026-12-07T14:07:14Z
+Node load: 3.52
+Git commit: fa71080016fbf68ca5af1af1aa5775c05df49589
+Node: haskell
+Workers/ranks: 32
+Allocated CPUs: 64
+Scenarios: 110000; seed: 42
+Repetitions: 5; kernel: python
+Initial node load: 3.52
+Git commit: fa71080
+
+========== REPETITION 1/5 ==========
+110000 scenarios, 32 workers (python): startup 1.47 s, compute 21.66 s, total 23.24 s -> /tmp/tmpysu2_1ss/
+multiprocessing | 32 workers | 110000 scenarios | rep 1: elapsed 23.27 s (compute 21.66 s, startup 1.47 s), node load 3.52 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+PAIRED | multiprocessing | repetition 1 | external wall time 23.43 s
+110000 scenarios, 32 ranks on 1 node(s) (python): input 0.003 s, bcast 0.001 s, compute 21.75 s, gather 0.005 s, output 0.093 s, total 21.94 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w32_job43517_rep1_mpi/
+PAIRED | mpi | repetition 1 | external wall time 35.06 s
+Completed paired repetition 1
+
+========== REPETITION 2/5 ==========
+110000 scenarios, 32 ranks on 1 node(s) (python): input 0.004 s, bcast 0.001 s, compute 21.79 s, gather 0.006 s, output 0.092 s, total 21.98 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w32_job43517_rep2_mpi/
+PAIRED | mpi | repetition 2 | external wall time 31.42 s
+110000 scenarios, 32 workers (python): startup 1.47 s, compute 21.79 s, total 23.37 s -> /tmp/tmp1tqhrne0/
+multiprocessing | 32 workers | 110000 scenarios | rep 2: elapsed 23.40 s (compute 21.79 s, startup 1.47 s), node load 22.41 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+PAIRED | multiprocessing | repetition 2 | external wall time 23.54 s
+Completed paired repetition 2
+
+========== REPETITION 3/5 ==========
+110000 scenarios, 32 workers (python): startup 1.48 s, compute 21.92 s, total 23.51 s -> /tmp/tmp2v5ae_r6/
+multiprocessing | 32 workers | 110000 scenarios | rep 3: elapsed 23.54 s (compute 21.92 s, startup 1.48 s), node load 25.85 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+PAIRED | multiprocessing | repetition 3 | external wall time 23.67 s
+110000 scenarios, 32 ranks on 1 node(s) (python): input 0.003 s, bcast 0.001 s, compute 22.39 s, gather 0.007 s, output 0.094 s, total 22.59 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w32_job43517_rep3_mpi/
+PAIRED | mpi | repetition 3 | external wall time 33.99 s
+Completed paired repetition 3
+
+========== REPETITION 4/5 ==========
+110000 scenarios, 32 ranks on 1 node(s) (python): input 0.003 s, bcast 0.001 s, compute 22.25 s, gather 0.006 s, output 0.094 s, total 22.43 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w32_job43517_rep4_mpi/
+PAIRED | mpi | repetition 4 | external wall time 33.70 s
+110000 scenarios, 32 workers (python): startup 1.48 s, compute 21.60 s, total 23.19 s -> /tmp/tmpy5gmd56j/
+multiprocessing | 32 workers | 110000 scenarios | rep 4: elapsed 23.22 s (compute 21.60 s, startup 1.48 s), node load 29.14 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+PAIRED | multiprocessing | repetition 4 | external wall time 23.34 s
+Completed paired repetition 4
+
+========== REPETITION 5/5 ==========
+110000 scenarios, 32 workers (python): startup 1.46 s, compute 21.90 s, total 23.47 s -> /tmp/tmpszz8iye1/
+multiprocessing | 32 workers | 110000 scenarios | rep 5: elapsed 23.50 s (compute 21.90 s, startup 1.46 s), node load 30.68 -> /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+PAIRED | multiprocessing | repetition 5 | external wall time 23.63 s
+110000 scenarios, 32 ranks on 1 node(s) (python): input 0.003 s, bcast 0.001 s, compute 21.78 s, gather 0.006 s, output 0.095 s, total 21.96 s -> /home/pc49/OSPC_Final_Project/results/paired_runs/w32_job43517_rep5_mpi/
+PAIRED | mpi | repetition 5 | external wall time 33.93 s
+Completed paired repetition 5
+
+Paired comparison completed successfully.
+Multiprocessing timings: /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_multiprocessing.csv
+MPI timings:             /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_mpi.csv
+External paired timings: /home/pc49/OSPC_Final_Project/results/timings/paired_w32_s110000_job43517_comparison.csv
+Paired comparison job completed.

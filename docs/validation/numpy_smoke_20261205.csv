@@ -1,0 +1,7 @@
+timestamp_utc,implementation,git_commit,dataset,workers,stations,scenarios,seed,repetition,load_s,compute_s,write_s,elapsed_s,node,slurm_job_id,node_load_1m,pool_startup_s,cpus,physical_cores,kernel
+2026-12-05T18:12:19Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",2,60,2000,42,1,0.0231,0.6095,0.0017,0.7567,haskell,42964,51.22,0.1202,4,2,numpy
+2026-12-05T18:12:19Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",1,60,2000,42,1,0.0224,0.6082,0.0017,0.7511,haskell,42963,51.22,0.1164,2,1,numpy
+2026-12-05T18:12:49Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",4,60,2000,42,1,0.0017,0.196,0.0017,0.3865,haskell,42965,51.31,0.1845,8,4,numpy
+2026-12-05T18:12:49Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",8,60,2000,42,1,0.0019,0.1856,0.0017,0.5699,haskell,42966,51.31,0.3781,16,8,numpy
+2026-12-05T18:12:49Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",16,60,2000,42,1,0.0023,0.0728,0.0017,0.7721,haskell,42967,51.31,0.6923,32,16,numpy
+2026-12-05T18:13:19Z,multiprocessing,ac1cfd9,"Madrid Cercanias, 60 busiest stations",32,60,2000,42,1,0.0023,0.0506,0.0017,1.4314,haskell,42968,50.25,1.3728,64,32,numpy
