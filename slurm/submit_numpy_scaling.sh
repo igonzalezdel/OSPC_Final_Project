@@ -3,6 +3,10 @@
 # Submit the NumPy multiprocessing strong-scaling sweep.
 # One Slurm job per worker count; no sequential job is repeated.
 #
+# AI USE: I wrote this script with support from ChatGPT (OpenAI,
+# https://chatgpt.com), which helped with the submission loop and the
+# sbatch options. I reviewed and adapted it, and ran it on the cluster.
+#
 # Usage:
 #   bash slurm/submit_numpy_scaling.sh <scenarios> <reps> [csv] [node]
 #
