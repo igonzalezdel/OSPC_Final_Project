@@ -9,6 +9,12 @@
 #   bash slurm/submit_strong_scaling.sh <scenarios> <reps> [csv] [node]
 #   bash slurm/submit_strong_scaling.sh 100000 5 results/timings/strong_scaling_haskell.csv haskell
 #   bash slurm/submit_strong_scaling.sh 2000 2 results/timings/test.csv            # quick test, any node
+#
+# AI USE: written with support from AI assistants (ChatGPT, OpenAI,
+# https://chatgpt.com; Claude, Anthropic, https://claude.ai), which guided us
+# on the submission loop, the sbatch options and keeping a whole sweep on one
+# node. We adapted the script, ran the sweeps on the cluster and checked the
+# timing CSVs. The exact prompts were not kept.
 
 SCENARIOS=${1:?usage: bash slurm/submit_strong_scaling.sh <scenarios> <reps> [csv] [node]}
 REPS=${2:?usage: bash slurm/submit_strong_scaling.sh <scenarios> <reps> [csv] [node]}
