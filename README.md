@@ -396,7 +396,7 @@ Replacing two of the three Floyd–Warshall loops with NumPy operations makes on
 
 ### MPI version
 
-`src/mpi_simulation.py` splits the scenario IDs into contiguous blocks, one per rank; rank 0 broadcasts the data and gathers the results. Gathering takes under 0.008 s at every rank count. See [docs/README_mpi.md](docs/README_mpi.md) and the comparison above.
+`src/mpi_simulation.py` splits the scenario IDs into contiguous blocks, one per rank; rank 0 broadcasts the data and gathers the results. The median recorded MPI communication time per configuration is at most 0.0079 s (final paired campaign, [paired_campaign_summary.csv](docs/timings/paired_campaign_summary.csv)). See [docs/README_mpi.md](docs/README_mpi.md) and the comparison above.
 
 ### Weak scaling
 
@@ -458,7 +458,7 @@ The earlier estimates in [docs/serial_fraction_estimate.md](docs/serial_fraction
 
 ### Preliminary strong scaling (November 17 checkpoint)
 
-The first sweep (100,000 scenarios, Slurm jobs 30693–30699, commit `05edb4e`, no CPU pinning) reached 23.9x and about 74.7% efficiency at 32 workers against the one-worker pool. The lower efficiency than in the final campaign is explained by the affinity problem found in Experiment E. Data and plots: [strong_scaling_haskell.csv](docs/timings/strong_scaling_haskell.csv), [plot](docs/plots/strong_scaling_elapsed_s.png), [benchmark methodology](docs/benchmarking.md). The older `docs/timings/strong_scaling.csv` mixes nodes and must not be used.
+The first sweep (100,000 scenarios, Slurm jobs 30693–30699, commit `05edb4e`, no CPU pinning) reached 23.9x and about 74.7% efficiency at 32 workers. These figures use the historical denominator, the one-worker multiprocessing pool. The final results above use the pure sequential program instead (job 43417), so the two sets of speedups are not directly comparable. The lower efficiency than in the final campaign is explained by the affinity problem found in Experiment E. Data and plots: [strong_scaling_haskell.csv](docs/timings/strong_scaling_haskell.csv), [plot](docs/plots/strong_scaling_elapsed_s.png), [benchmark methodology](docs/benchmarking.md). The older `docs/timings/strong_scaling.csv` mixes nodes and must not be used.
 
 To submit a new sweep of this kind, use a new CSV name for every sweep (the runner appends rows) and give the node so all jobs run on the same one:
 

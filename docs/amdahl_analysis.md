@@ -125,7 +125,7 @@ From `final_numpy_scaling_v2.csv` (pool, 110,000 scenarios):
 
 An Amdahl fit to the NumPy pool-relative speedups gives **f = 5.9%** (std. error 0.24%), 30 times the Python kernel's. The start-up cost is the same in absolute terms (about 0.04 s per worker); NumPy only makes the useful work 20x shorter, so the fixed cost becomes a large share. This is Amdahl's law in practice: speeding up the parallel part raises the weight of what is left.
 
-The NumPy runs used a different commit (`ac1cfd9`) and were run on a different day from the Python baseline, so the 218x figure crosses sessions. Section 4 of `numpy_scaling.md` also shows compute itself slowing between 4 and 8 workers (5.62 s against an ideal 4.13 s); those NumPy runs were not pinned.
+The NumPy runs used a different commit (`ac1cfd9`) and were run on a different day from the Python baseline, so the 218x figure crosses sessions. Section 4 of `numpy_scaling.md` also shows compute scaling worse than ideal between 4 and 8 workers: it still falls in absolute time, but reaches 5.62 s against an ideal 4.13 s; those NumPy runs were not pinned.
 
 ## 8. Weak scaling
 Both weak-scaling campaigns used the Python kernel with 3,125 scenarios per worker and five repetitions per configuration. The original campaign was conducted without CPU pinning on 30 November, and the experiment was repeated with pinned workers on 9 December.

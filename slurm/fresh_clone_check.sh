@@ -6,8 +6,9 @@
 #
 # Fresh-clone check: clones the repository into an empty temporary folder, runs
 # the small README configuration (5 scenarios, seed 42) with the sequential,
-# multiprocessing and MPI (2 ranks) versions, and checks that the three outputs
-# are identical. Nothing is written inside the working copy you submit from.
+# multiprocessing, MPI (2 ranks) and NumPy-kernel versions, and checks that the
+# four outputs are identical. It then rebuilds the archived tables and runs the
+# tests. Nothing is written inside the working copy you submit from.
 #
 # Submit from any folder (logs/ must exist: mkdir -p logs):
 #   sbatch slurm/fresh_clone_check.sh [branch]

@@ -71,7 +71,7 @@ Pool speedup = median with 1 NumPy worker / median with p workers.
 
 Two things limit the scaling:
 
-- **From 4 to 8 workers, the computation itself gets slower.** Compute at 8 workers is 5.62 s against an ideal 4.13 s (36% more), while startup is only 0.34 s. The Python-kernel sweep (`timings/strong_scaling_haskell.csv`) shows the same step between 4 and 8 workers, so the cause is in how the workers run on the node, not in the kernel. This belongs to the task "Investigate pool chunk size, worker utilization and CPU affinity".
+- **From 4 to 8 workers, compute scales worse than ideal.** Compute time still falls in absolute terms (from 8.32 s to 5.62 s), but at 8 workers it is 5.62 s against an ideal 4.13 s (36% more), while startup is only 0.34 s. The Python-kernel sweep (`timings/strong_scaling_haskell.csv`) shows the same step between 4 and 8 workers, so the cause is in how the workers run on the node, not in the kernel. This belongs to the task "Investigate pool chunk size, worker utilization and CPU affinity".
 - **At 32 workers, starting the pool takes as long as the computation.** Pool startup grows by about 0.04 s per worker and reaches 1.35 s, against 1.51 s of compute. With NumPy each worker only has about one second of work, so this fixed cost limits the speedup. With the slower Python kernel the same startup cost is a much smaller share of the run.
 
 ## 5. Comparison with pure sequential Python
