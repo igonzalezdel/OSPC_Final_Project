@@ -5,6 +5,12 @@
 #SBATCH --time=00:02:00
 #SBATCH --output=mpi_test_%j.out
 
+# AI USE: written with support from AI assistants (ChatGPT, OpenAI,
+# https://chatgpt.com; Claude, Anthropic, https://claude.ai), which guided us
+# on the Slurm options, the srun launch and the mpirun fallback. We adapted
+# the script, ran it on the cluster (11 Nov 2026, node fortran) and checked
+# the output. The exact prompts were not kept.
+
 # Submit from this directory:  sbatch mpi_test.sh
 source "$SLURM_SUBMIT_DIR/setup_env.sh"
 srun python mpi_hello.py

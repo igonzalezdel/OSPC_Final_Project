@@ -36,3 +36,9 @@ is the fallback (commented in `mpi_test.sh`).
   inherit the interactive terminal's modules. `setup_env.sh` does this.
 - A pip installation of mpi4py does not work here: it installs the Python wrapper
   but finds no MPI library. The cluster module is the working option.
+
+## AI USE AND REFERENCES
+
+We used AI assistants (ChatGPT, OpenAI, https://chatgpt.com; Claude, Anthropic, https://claude.ai) as supporting tools for this check. They guided us on running mpi4py inside a Slurm job, helped us structure this README and explained why a pip installation of mpi4py finds no MPI library. We ran the check on the cluster, and the result above comes from our own job output. The exact prompts were not kept.
+
+Reference: mpi4py tutorial, https://mpi4py.readthedocs.io/en/stable/tutorial.html
