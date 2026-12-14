@@ -502,7 +502,15 @@ Generated `results/` and `logs/` directories are excluded from Git. The raw timi
 
 ## AI USE AND REFERENCES
 
-**How we used AI in this project.** We used Claude (Anthropic) and ChatGPT (OpenAI) extensively, as guides throughout the project: to explain concepts we were learning (Slurm, MPI, Amdahl's law, NumPy broadcasting), to review our code and reasoning, to help us debug, and to generate drafts of code and documentation. Several files and sections started from AI-generated drafts; each file states the assistance it received. We worked through those drafts ourselves: the team chose the dataset and the research question, decided on the approach, adapted and tested the code, ran every experiment on the HPC cluster, checked every reported number against the committed timing data and logs, and decided what went into the repository and the report.
+**How we used AI in this project.** We used Claude (Anthropic) and ChatGPT (OpenAI) extensively, as guides throughout the project: to explain concepts we were learning (Slurm, MPI, Amdahl's law, NumPy broadcasting), to review our code and reasoning, to help us debug and interpret slow or failing cluster jobs, and to generate drafts of code and documentation. Several files and sections started from AI-generated drafts; each file states the assistance it received. We worked through those drafts ourselves: the team chose the dataset and the research question, decided on the approach, adapted and tested the code, ran every experiment on the HPC cluster, checked every reported number against the committed timing data and logs, and decided what went into the repository and the report.
+
+**Where AI helped and where we had to correct it.** AI helped most with explaining new concepts, first drafts of code and documentation, and finding the cause of errors. Its output was not always right, and we checked it before using it. Three examples:
+
+- **The 64-worker failure.** An AI explanation blamed overlapping jobs. The Slurm accounting records (`sacct`) showed that the jobs did not overlap, so we rejected it and documented what we could establish ([final_pool_config_check.md](docs/validation/final_pool_config_check.md)).
+- **The fresh-clone check.** An AI-extended version of `slurm/fresh_clone_check.sh` failed on the cluster (job 44719): another `tests` package installed on the cluster shadowed ours. We found the cause, added `tests/__init__.py`, and the check passed (job 44723).
+- **The AI notes themselves.** An AI-suggested rewording of these acknowledgments understated how much we had used AI. We restored the original, more accurate wording (commit `fb750e5`).
+
+We also checked every number in AI-assisted text against the committed logs and CSV files. Where we quote text written by an AI tool, it is in quotation marks. Each file's own note describes the prompts used for it; the exact wording was not kept.
 
 This README was prepared with assistance from ChatGPT (OpenAI, https://chatgpt.com).
 

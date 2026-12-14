@@ -14,7 +14,9 @@
 # https://chatgpt.com; Claude, Anthropic, https://claude.ai), which guided us
 # on the submission loop, the sbatch options and keeping a whole sweep on one
 # node. We adapted the script, ran the sweeps on the cluster and checked the
-# timing CSVs. The exact prompts were not kept.
+# timing CSVs. Prompts (described; the exact wording was not kept): how to
+# submit one Slurm job per worker count, and how to keep a whole sweep on
+# one node.
 
 SCENARIOS=${1:?usage: bash slurm/submit_strong_scaling.sh <scenarios> <reps> [csv] [node]}
 REPS=${2:?usage: bash slurm/submit_strong_scaling.sh <scenarios> <reps> [csv] [node]}

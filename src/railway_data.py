@@ -7,6 +7,10 @@
 #
 # The implementation was reviewed and adapted to match
 # docs/interface.md.
+# I also asked ChatGPT whether some functions were too long and how to
+# make them shorter or more efficient, and tested the changes myself.
+# Prompts (described): is this function too long, and how can it be
+# shorter or faster without changing its results?
 #
 
 

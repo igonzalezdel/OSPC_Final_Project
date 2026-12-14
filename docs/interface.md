@@ -136,6 +136,6 @@ account for disconnected journeys.
 
 ## AI USE AND REFERENCES
 
-We used AI assistants (ChatGPT, OpenAI, https://chatgpt.com; Claude, Anthropic, https://claude.ai) as supporting tools for this document. They helped us structure the data formats and explained the comparison rules between versions (exact match for counts, a tolerance for floating-point sums). The formats themselves were agreed by the group, and we checked them against the code. The exact prompts were not kept.
+We used AI assistants (ChatGPT, OpenAI, https://chatgpt.com; Claude, Anthropic, https://claude.ai) as supporting tools for this document. They helped us structure the data formats and explained the comparison rules between versions (exact match for counts, a tolerance for floating-point sums). The formats themselves were agreed by the group, and we checked them against the code. Prompts (described; the exact wording was not kept) asked how to define one shared format for the network, the scenarios and the results, and how to compare results between versions.
 
 Reference: NumPy, `numpy.isclose`, https://numpy.org/doc/stable/reference/generated/numpy.isclose.html

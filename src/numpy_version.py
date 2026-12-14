@@ -12,6 +12,10 @@
 #
 # I also reviewed and refined the implementation to understand
 # the operations and ensure that the results are correct.
+# I also asked ChatGPT whether some functions were too long and how to
+# make them shorter or more efficient, and tested the changes myself.
+# Prompts (described): is this function too long, and how can it be
+# shorter or faster without changing its results?
 #
 # Prompts included requests to explain NumPy broadcasting, convert
 # the standard Floyd-Warshall algorithm into a vectorized version,

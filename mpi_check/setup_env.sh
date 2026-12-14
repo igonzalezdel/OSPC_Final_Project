@@ -6,7 +6,8 @@
 # https://chatgpt.com; Claude, Anthropic, https://claude.ai), which guided us
 # on loading mpi4py from the cluster's EESSI modules and on making the
 # `module` command available in batch jobs. We tested it on the cluster.
-# The exact prompts were not kept.
+# Prompts (described; the exact wording was not kept): how to load mpi4py
+# from the cluster's modules, and why `module` is missing in batch jobs.
 
 # Make the `module` command available (it is missing in some non-interactive shells)
 type module >/dev/null 2>&1 || source /cvmfs/software.eessi.io/versions/2023.06/init/bash

@@ -39,6 +39,6 @@ is the fallback (commented in `mpi_test.sh`).
 
 ## AI USE AND REFERENCES
 
-We used AI assistants (ChatGPT, OpenAI, https://chatgpt.com; Claude, Anthropic, https://claude.ai) as supporting tools for this check. They guided us on running mpi4py inside a Slurm job, helped us structure this README and explained why a pip installation of mpi4py finds no MPI library. We ran the check on the cluster, and the result above comes from our own job output. The exact prompts were not kept.
+We used AI assistants (ChatGPT, OpenAI, https://chatgpt.com; Claude, Anthropic, https://claude.ai) as supporting tools for this check. They guided us on running mpi4py inside a Slurm job, helped us structure this README and explained why a pip installation of mpi4py finds no MPI library. We ran the check on the cluster, and the result above comes from our own job output. Prompts (described; the exact wording was not kept) asked how to run mpi4py inside a Slurm job, why a pip-installed mpi4py fails on the cluster, and how to structure this README.
 
 Reference: mpi4py tutorial, https://mpi4py.readthedocs.io/en/stable/tutorial.html
