@@ -180,7 +180,7 @@ The brief asks when this workload belongs on a laptop (section 3.5) but requires
 
 ## 10. 64 workers (hardware threads)
 
-Job 43865 ran 64 pool workers and 64 MPI ranks on 64 logical CPUs, which are the 32 physical cores used above with two hardware threads each (`paired_mpi_multiprocessing_results.md`, section 4.1a). Correctness at 64 was checked before timing: job 43864 for MPI and job 42437 for the pool, both bit-identical to sequential.
+Job 43865 ran 64 pool workers and 64 MPI ranks on 64 logical CPUs, which are the 32 physical cores used above with two hardware threads each (`paired_mpi_multiprocessing_results.md`, section 4.1a). Correctness at 64 was checked before timing for MPI (job 43864, bit-identical to sequential). For the pool, job 42437 was bit-identical to sequential, but it validated the earlier unpinned 64-worker pool, not the pinned (`--pin`) pool used in job 43865. The exact pinned 64-worker pool has no direct equivalence evidence: its checks (jobs 43896 to 43899 and 46037) failed at pool start-up without comparing outputs, see [validation/final_pool_config_check.md](validation/final_pool_config_check.md).
 
 | | 32 workers | 64 workers | Change |
 |---|---:|---:|---:|
