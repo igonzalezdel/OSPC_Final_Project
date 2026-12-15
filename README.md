@@ -471,15 +471,17 @@ python scripts/validate_timings.py "$CSV" --min-reps 5
 
 ## 9. Validation and Reproducibility
 
-Every parallel version is compared with the sequential program on the same data and seed: integer results must match exactly, and extra delay within a relative 1e-9 / absolute 1e-6 passenger-minute tolerance. All checks below were bit-identical.
+Every parallel version is compared with the sequential program on the same data and seed: integer results must match exactly, and extra delay within a relative 1e-9 / absolute 1e-6 passenger-minute tolerance. All completed checks below were bit-identical. One exception is noted under the table: the final pinned 64-worker pool has no direct equivalence evidence.
 
 | Check | Configurations | Evidence |
 |---|---|---|
-| Multiprocessing, Python kernel | 1–64 workers | [final_equivalence_check.md](docs/validation/final_equivalence_check.md) (jobs 42344, 42347), [ht64_equiv_42437.out](docs/ht64_equiv_42437.out) |
+| Multiprocessing, Python kernel (earlier, unpinned pool) | 1–64 workers | [final_equivalence_check.md](docs/validation/final_equivalence_check.md) (jobs 42344, 42347), [ht64_equiv_42437.out](docs/ht64_equiv_42437.out) |
 | Multiprocessing, NumPy kernel | 1–32 workers | jobs 42348, 42962 ([numpy_equiv_42962.out](docs/validation/numpy_equiv_42962.out)) |
 | MPI | 1–32 ranks; 64 ranks | [mpi_equivalence_42255.log](docs/validation/mpi_equivalence_42255.log); [mpi_equivalence_64ranks_43864.out](docs/validation/mpi_equivalence_64ranks_43864.out) |
 | Final pool settings (pinned, 4 chunks per worker) | 1–32 workers | [final_pool_config_check.md](docs/validation/final_pool_config_check.md) (jobs 43856, 43857) |
 | Unit tests | `python -m pytest -q` | `tests/` |
+
+**Limitation: pinned 64-worker pool.** The 64-worker benchmark used the pinned pool (`--pin`) and completed, but its exact equivalence check did not: jobs 43896 to 43899 (8 Dec) and job 46037 (14 Dec, from a second account) failed at pool start-up with a semaphore error, so no outputs were compared. This is a start-up failure, not a numerical mismatch, and its trigger is unresolved. The 64-worker equivalence evidence is therefore the earlier unpinned pool check (the first row) and MPI with 64 ranks. Details: [final_pool_config_check.md](docs/validation/final_pool_config_check.md).
 
 **Fresh-clone check.** `slurm/fresh_clone_check.sh` clones the repository into a new folder, runs the tests, the sequential, multiprocessing, NumPy and MPI versions on a small workload, compares their outputs, rebuilds the tables and figures from the committed CSVs (paired comparison, Amdahl analysis, weak scaling, chunk experiment) and reruns the connection ranking, checking that the regenerated CSVs are identical to the committed ones ([guide](docs/fresh_clone_guide.md)).
 
@@ -497,7 +499,7 @@ Generated `results/` and `logs/` directories are excluded from Git. The raw timi
 | Benchmark runner cannot be found | Confirm that the required benchmarking code has been merged into the current branch |
 | `ModuleNotFoundError: No module named 'matplotlib'` | `module load matplotlib/3.8.2-gfbf-2023b` |
 | A 64-CPU job stays `PENDING` | The account is at its CPU limit; check `squeue -u $USER -o "%i %T %R"` for the reason |
-| Workers crash at start-up with `FileNotFoundError` in `SemLock._rebuild` and the pool keeps restarting them | The pool's semaphore files in `/dev/shm` were removed, most likely by the cleanup that runs when another job of the same account ends on the node. Run one job at a time per account and resubmit |
+| Workers crash at start-up with `FileNotFoundError` in `SemLock._rebuild` and the pool keeps restarting them | The pool's semaphore files in `/dev/shm` could not be reopened. We saw this in the pinned 64-worker equivalence check (jobs 43896 to 43899 and 46037), also with no overlapping jobs, from a second account, and in the 8 Dec attempts also without pinning, so neither overlapping jobs nor pinning explains it and the cause is unresolved. Check `sacct` for overlapping jobs, close other JupyterHub sessions, resubmit, and see [final_pool_config_check.md](docs/validation/final_pool_config_check.md) |
 
 
 ## AI USE AND REFERENCES
